@@ -1,0 +1,120 @@
+using EntityGraphQL.AspNet;
+using EntityGraphQL.Extensions;
+using EntityGraphQL.Schema;
+using EntityGraphQL.Schema.FieldExtensions;
+using FootballMoments.Api.Auth;
+using FootballMoments.Dto;
+using FootballMoments.EntityFramework.Context;
+using FootballMoments.EntityFramework.Models;
+using FootballMoments.Interfaces;
+
+namespace FootballMoments.Api.GraphQL;
+
+public static class SchemaExtensions
+{
+    /// <summary>Registers the GraphQL schema: its options, queries, mutations and subscriptions.</summary>
+    public static IServiceCollection AddFootballMomentsSchema(this IServiceCollection services, bool isDevelopment)
+    {
+        services.AddGraphQLSchema((AddGraphQLOptions<FootballMomentsDbContext> options) =>
+        {
+            options.Builder.IgnoreProps.Add(nameof(User.PasswordHash));
+            options.Builder.IgnoreProps.Add(nameof(User.NormalizedDisplayName));
+            options.Schema.AuthorizationService = new DatabaseRoleAuthorization(new HttpContextAccessor());
+            options.Schema.IsDevelopment = isDevelopment;
+            options.ConfigureSchema(ConfigureSchema);
+        });
+        return services;
+    }
+
+    private static void ConfigureSchema(SchemaProvider<FootballMomentsDbContext> schema)
+    {
+        // Every DbSet becomes a public query field, plus a singular one. Remove them all, so that a new table stays
+        // private until a field is added for it below.
+        foreach (var field in schema.Query().GetFields().Where(f => !f.Name.StartsWith("__")).ToList())
+            schema.Query().RemoveField(field.Name);
+        // Questions are public, but their correct answers and what others submitted are not.
+        schema.Type<Question>().RemoveField("submissions");
+        schema.Type<SubQuestion>().RemoveField("answers");
+        schema.Type<Hint>().RemoveField("answer");
+        // Browsers need a signed URL instead of the stored location.
+        schema.Type<QuestionImage>().RemoveField("blobUri");
+        schema.Type<QuestionImage>()
+            .AddField("url", "Where to load the image from. Works for an hour. Null if storage isn't set up")
+            .Resolve<IQuestionImageService>((image, images) => images.GetUrl(image.BlobUri));
+
+        schema.Query()
+            .AddField(
+                "users",
+                new { search = (string?)null },
+                (db, args) => db.Users
+                    .WhereWhen(u => u.Email.Contains(args.search!.Trim().ToLower()), !string.IsNullOrWhiteSpace(args.search))
+                    .OrderBy(u => u.Email),
+                "All users, optionally only those whose email contains the search text")
+            .UseOffsetPaging(defaultPageSize: 10, maxPageSize: 10)
+            .RequiresAnyRole(nameof(UserRole.SuperAdmin));
+        schema.Query()
+            .AddField("userEvents", db => db.UserEvents.OrderByDescending(e => e.Id), "User events, newest first")
+            .UseOffsetPaging(defaultPageSize: 50, maxPageSize: 50)
+            .RequiresAnyRole(nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
+        schema.Query()
+            .AddField(
+                "dailyChallenge",
+                new { today = ArgumentHelper.Required<DateOnly>() },
+                "The challenge to show today, or null if there is none. Anonymous visitors get the one from 3 days earlier")
+            .ResolveAsync<IDailyChallengeService, CurrentUser>((db, args, challenges, currentUser) =>
+                challenges.GetChallenge(args.today.Value, currentUser.Load() != null));
+        schema.Query()
+            .AddField(
+                "randomQuestion",
+                new { today = ArgumentHelper.Required<DateOnly>() },
+                "A random verified question, except the challenges of today and later. Null if there is none")
+            .ResolveAsync<IQuestionService>((db, args, questions) => questions.GetRandomQuestion(args.today.Value))
+            .RequiresAnyRole(nameof(UserRole.User), nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
+        // Innermost first, because each type refers to the ones before it.
+        schema.AddType<BlobImage>(nameof(BlobImage), "An image in blob storage").AddAllFields();
+        schema.AddType<UnverifiedAnswer>(nameof(UnverifiedAnswer), "A correct answer").AddAllFields();
+        schema.AddType<UnverifiedSubQuestion>(nameof(UnverifiedSubQuestion), "A sub-question with its answers").AddAllFields();
+        schema.AddType<UnverifiedHint>(nameof(UnverifiedHint), "A hint with its answer").AddAllFields();
+        schema.AddType<UnverifiedQuestion>(nameof(UnverifiedQuestion), "A question to verify, with its answers").AddAllFields();
+        schema.Query()
+            .AddField("unverifiedQuestion", "The first question to verify, with its answers. Null if there is none")
+            .ResolveAsync<IQuestionService>((db, questions) => questions.GetFirstUnverified())
+            .RequiresAnyRole(nameof(UserRole.SuperAdmin));
+        schema.Query()
+            .AddField("questionImages", "The blobUris of all images that a question can use. Null if storage can't be reached")
+            .ResolveAsync<IQuestionImageService>((db, images) => images.GetBlobUris())
+            .RequiresAnyRole(nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
+        schema.AddType<LeaderboardEntry>(nameof(LeaderboardEntry), "A user on the leaderboard").AddAllFields();
+        schema.Query()
+            .AddField("leaderboard", "The 10 users with the most points for Daily Challenges, best first")
+            .ResolveAsync<ILeaderboardService>((db, leaderboard) => leaderboard.GetTopUsers())
+            .RequiresAnyRole(nameof(UserRole.User), nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
+        schema.Type<Question>()
+            .AddField("mySubmission", "What the signed-in user answered and whether it was correct, or null")
+            .ResolveAsync<ISubmissionService, CurrentUser>((question, submissions, currentUser) =>
+                submissions.GetSubmission(question.Id, currentUser.Id));
+        schema.Type<Question>()
+            .AddField("myUsedHints", "The answers to the hints that the signed-in user has used")
+            .ResolveAsync<IHintService, CurrentUser>((question, hints, currentUser) =>
+                hints.GetUsedHints(question.Id, currentUser.Id));
+        schema.Query()
+            .AddField("me", "The signed-in user, or null")
+            .Resolve<CurrentUser>((db, currentUser) => currentUser.Load());
+
+        schema.AddInputType<SubQuestionInput>(nameof(SubQuestionInput), "What a user entered for one sub-question").AddAllFields();
+        // Innermost first, because each type refers to the ones before it.
+        schema.AddInputType<CreateAnswerInput>(nameof(CreateAnswerInput), "A correct answer to a new sub-question").AddAllFields();
+        schema.AddInputType<CreateSubQuestionInput>(nameof(CreateSubQuestionInput), "Part of a new question").AddAllFields();
+        schema.AddInputType<CreateHintInput>(nameof(CreateHintInput), "A hint for a new question").AddAllFields();
+        schema.AddInputType<CreateQuestionInput>(nameof(CreateQuestionInput), "A new question").AddAllFields();
+        schema.AddMutationsFrom<AuthMutations>();
+        schema.AddMutationsFrom<UserEventMutations>();
+        schema.AddMutationsFrom<UserMutations>();
+        schema.AddMutationsFrom<SubmissionMutations>();
+        schema.AddMutationsFrom<HintMutations>();
+        schema.AddMutationsFrom<QuestionMutations>();
+        // Reported as a GraphQL error instead.
+        schema.Type<SubmissionResult>().RemoveField("error");
+        schema.Subscription().AddFrom<UserEventSubscriptions>();
+    }
+}

@@ -1,0 +1,9 @@
+@host = http://localhost:5276
+
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "mutation($email: String!, $password: String!) { signIn(email: $email, password: $password) { token user { id } } }",
+  "variables": { "email": "me@example.com", "password": "password123" }
+}
