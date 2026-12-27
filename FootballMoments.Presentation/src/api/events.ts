@@ -2,7 +2,15 @@ import { createClient } from 'graphql-ws'
 import { graphql, GRAPHQL_URL } from './graphql'
 
 // The events this app sends. The API accepts any name of up to 50 characters.
-export type UserEventType = 'HomePageLoaded' | 'SignUpCalled' | 'SignInCalled'
+export type UserEventType =
+  | 'HomePageLoaded'
+  | 'SignUpCalled'
+  | 'SignInCalled'
+  | 'DailyChallengePageLoaded'
+  | 'RandomQuestionPageLoaded'
+  | 'LeaderboardPageLoaded'
+  | 'DailyChallengeSubmitted'
+  | 'RandomQuestionSubmitted'
 
 export type UserEvent = {
   id: number

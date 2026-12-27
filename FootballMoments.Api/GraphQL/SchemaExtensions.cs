@@ -66,9 +66,10 @@ public static class SchemaExtensions
         schema.Query()
             .AddField(
                 "randomQuestion",
-                new { today = ArgumentHelper.Required<DateOnly>() },
-                "A random verified question, except the challenges of today and later. Null if there is none")
-            .ResolveAsync<IQuestionService>((db, args, questions) => questions.GetRandomQuestion(args.today.Value))
+                new { today = ArgumentHelper.Required<DateOnly>(), previousId = (Guid?)null },
+                "A random verified question that the user hasn't answered yet, except the challenges of today and later. Null if there is none")
+            .ResolveAsync<IQuestionService, CurrentUser>((db, args, questions, currentUser) =>
+                questions.GetRandomQuestion(args.today.Value, currentUser.Id!.Value, args.previousId))
             .RequiresAnyRole(nameof(UserRole.User), nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
         // Innermost first, because each type refers to the ones before it.
         schema.AddType<BlobImage>(nameof(BlobImage), "An image in blob storage").AddAllFields();

@@ -49,7 +49,8 @@ approved them on the Verify questions page, where they can also get a date. Deny
 keeps its images in the blob storage. In development they are gone after the next
 start, so add questions you want to keep to `FootballMoments.Api/Seeding/DailyChallengeSeeder.cs`, with `IsVerified = true`.
 
-The Random question page gives signed-in users any verified question, except the challenges of today and later.
+The Random question page gives signed-in users a random verified question on every visit, except
+the ones they have already answered and the challenges of today and later.
 
 A question is a group of sub-questions. Each date can have one question, and each question can be used for one
 date. A sub-question can have several answers, and any of them is correct. The main one is shown after an

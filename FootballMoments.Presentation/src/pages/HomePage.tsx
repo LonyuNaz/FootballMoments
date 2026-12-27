@@ -1,18 +1,7 @@
-import { useEffect, useRef } from 'react'
-import { trackEvent } from '../api/events'
-import { useSession } from '../auth/session'
+import { useTrackPageLoad } from '../useTrackPageLoad'
 
 export function HomePage() {
-  const { session } = useSession()
-  const token = session?.token
-  const tracked = useRef(false)
-
-  useEffect(() => {
-    // StrictMode runs effects twice in development; record each load once.
-    if (tracked.current) return
-    tracked.current = true
-    trackEvent('HomePageLoaded', token)
-  }, [token])
+  useTrackPageLoad('HomePageLoaded')
 
   return (
     <main className="card">

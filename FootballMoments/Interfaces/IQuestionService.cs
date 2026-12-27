@@ -31,9 +31,10 @@ public interface IQuestionService
     Task<bool> DenyQuestion(Guid questionId);
 
     /// <summary>
-    /// A random verified question that isn't the challenge of today or a later day, or null if there is none. Only for
-    /// signed-in users.
+    /// A random verified question that the user hasn't answered yet and that isn't the challenge of today or a later day,
+    /// or null if there is none.
     /// </summary>
     /// <param name="today">Today's date where the user is.</param>
-    Task<Question?> GetRandomQuestion(DateOnly today);
+    /// <param name="previousId">The question the user just saw. It only comes back if there is no other one.</param>
+    Task<Question?> GetRandomQuestion(DateOnly today, Guid userId, Guid? previousId);
 }

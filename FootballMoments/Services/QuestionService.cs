@@ -146,7 +146,7 @@ public class QuestionService(
         return deleted > 0;
     }
 
-    public async Task<Question?> GetRandomQuestion(DateOnly today)
+    public async Task<Question?> GetRandomQuestion(DateOnly today, Guid userId, Guid? previousId)
     {
         // Nobody's date can be later than this, so a wrong date can't reveal a future question.
         var latestDate = dailyChallenges.LatestVisibleDate(signedIn: true);
@@ -154,7 +154,12 @@ public class QuestionService(
             today = latestDate;
 
         var candidates = db.Questions
-            .Where(q => q.IsVerified && (q.DailyChallenge == null || q.DailyChallenge.ChallengeDate < today));
+            .Where(q => q.IsVerified && (q.DailyChallenge == null || q.DailyChallenge.ChallengeDate < today))
+            .Where(q => !q.Submissions.Any(s => s.UserId == userId));
+        var others = candidates.Where(q => q.Id != previousId);
+        if (previousId is not null && await others.AnyAsync())
+            candidates = others;
+
         // Not ordered by a random number, because SQL Server uses the same one for every row.
         var position = Random.Shared.Next(await candidates.CountAsync());
         var id = await candidates.OrderBy(q => q.Id).Skip(position).Select(q => (Guid?)q.Id).FirstOrDefaultAsync();

@@ -1,3 +1,4 @@
+import { trackEvent } from './events'
 import { graphql } from './graphql'
 
 export type SubQuestionResult = {
@@ -59,13 +60,17 @@ export async function fetchDailyChallenge(token?: string) {
   return data.dailyChallenge
 }
 
-/** A random question that isn't the challenge of today or a later day, or null if there is none. */
-export async function fetchRandomQuestion(token: string) {
+/** A random question that the user hasn't answered and that isn't the challenge of today or later, or null if there is none. */
+export async function fetchRandomQuestion(
+  /** The question the user just saw, if any. It only comes back if there is no other one. */
+  previousId: string | null,
+  token: string,
+) {
   const data = await graphql<{ randomQuestion: Question | null }>(
-    `query RandomQuestion($today: DateOnly!) {
-      randomQuestion(today: $today) { ${QUESTION_FIELDS} }
+    `query RandomQuestion($today: DateOnly!, $previousId: ID) {
+      randomQuestion(today: $today, previousId: $previousId) { ${QUESTION_FIELDS} }
     }`,
-    { today: localDate(new Date()) },
+    { today: localDate(new Date()), previousId },
     token,
   )
   return data.randomQuestion
@@ -85,6 +90,7 @@ export async function addSubmission(
     { questionId, answers, isDailyChallenge },
     token,
   )
+  trackEvent(isDailyChallenge ? 'DailyChallengeSubmitted' : 'RandomQuestionSubmitted', token)
   return data.addSubmission
 }
 

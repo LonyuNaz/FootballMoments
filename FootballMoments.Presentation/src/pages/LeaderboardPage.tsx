@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchLeaderboard, type LeaderboardEntry } from '../api/leaderboard'
 import { useSession } from '../auth/session'
+import { useTrackPageLoad } from '../useTrackPageLoad'
 
 export function LeaderboardPage() {
   const { session } = useSession()
@@ -8,6 +9,7 @@ export function LeaderboardPage() {
   // Undefined while loading.
   const [entries, setEntries] = useState<LeaderboardEntry[]>()
   const [error, setError] = useState<string | null>(null)
+  useTrackPageLoad('LeaderboardPageLoaded')
 
   useEffect(() => {
     let stale = false

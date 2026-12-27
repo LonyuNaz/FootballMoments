@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { fetchDailyChallenge, type DailyChallenge } from '../api/play'
 import { useSession } from '../auth/session'
 import { PlayQuestion } from '../components/PlayQuestion'
+import { useTrackPageLoad } from '../useTrackPageLoad'
 
 export function DailyChallengePage() {
   const { session } = useSession()
@@ -10,6 +11,7 @@ export function DailyChallengePage() {
   // Undefined while loading, null when there is no challenge.
   const [challenge, setChallenge] = useState<DailyChallenge | null>()
   const [error, setError] = useState<string | null>(null)
+  useTrackPageLoad('DailyChallengePageLoaded')
 
   useEffect(() => {
     let stale = false
