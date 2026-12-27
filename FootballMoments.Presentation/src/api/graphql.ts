@@ -1,3 +1,7 @@
+// VITE_API_URL is the base URL of the API, set in .env.production.
+// In development it is empty: requests go to this origin, and Vite passes them on to the API.
+export const GRAPHQL_URL = new URL('/graphql', import.meta.env.VITE_API_URL || window.location.origin).href
+
 type GraphQLResponse<T> = {
   data?: T | null
   errors?: { message: string }[]
@@ -11,7 +15,7 @@ export async function graphql<T>(
   const request = JSON.stringify({ query, variables })
   let body: GraphQLResponse<T>
   try {
-    const response = await fetch('/graphql', {
+    const response = await fetch(GRAPHQL_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
