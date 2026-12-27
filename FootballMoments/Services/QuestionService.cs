@@ -138,6 +138,14 @@ public class QuestionService(
             db.DailyChallenges.Where(c => c.ChallengeDate == date && c.QuestionId != questionId);
     }
 
+    public async Task<bool> DenyQuestion(Guid questionId)
+    {
+        // One statement, so a question that is verified at the same moment can't be deleted. The database deletes the
+        // sub-questions, answers, hints, challenge date and image reference along with it.
+        var deleted = await db.Questions.Where(q => q.Id == questionId && !q.IsVerified).ExecuteDeleteAsync();
+        return deleted > 0;
+    }
+
     public async Task<Question?> GetRandomQuestion(DateOnly today)
     {
         // Nobody's date can be later than this, so a wrong date can't reveal a future question.

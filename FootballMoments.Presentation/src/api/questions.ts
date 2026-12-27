@@ -59,3 +59,14 @@ export async function verifyQuestion(questionId: string, challengeDate: string |
     token,
   )
 }
+
+/** Deletes an unverified question. Its image files are kept. */
+export async function denyQuestion(questionId: string, token: string) {
+  await graphql(
+    `mutation DenyQuestion($questionId: ID!) {
+      denyQuestion(questionId: $questionId)
+    }`,
+    { questionId },
+    token,
+  )
+}

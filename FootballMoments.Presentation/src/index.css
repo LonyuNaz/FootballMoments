@@ -241,6 +241,10 @@ button.secondary {
   border: 1px solid var(--border);
 }
 
+button.danger {
+  color: var(--error);
+}
+
 .submit {
   margin-top: 16px;
 }

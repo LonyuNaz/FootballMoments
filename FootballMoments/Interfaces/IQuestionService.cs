@@ -24,6 +24,13 @@ public interface IQuestionService
     Task<QuestionResult> VerifyQuestion(Guid questionId, DateOnly? challengeDate);
 
     /// <summary>
+    /// Deletes an unverified question with everything that belongs to it, except its image files in the blob storage.
+    /// The caller must check that the current user is allowed to do this.
+    /// </summary>
+    /// <returns>False if there is no unverified question with this id.</returns>
+    Task<bool> DenyQuestion(Guid questionId);
+
+    /// <summary>
     /// A random verified question that isn't the challenge of today or a later day, or null if there is none. Only for
     /// signed-in users.
     /// </summary>

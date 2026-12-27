@@ -89,14 +89,16 @@ public static class SchemaExtensions
             .AddField("leaderboard", "The 10 users with the most points for Daily Challenges, best first")
             .ResolveAsync<ILeaderboardService>((db, leaderboard) => leaderboard.GetTopUsers())
             .RequiresAnyRole(nameof(UserRole.User), nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
+        // EntityGraphQL resolves these two at the same time, but a DbContext can only run one query at a time. So each
+        // gets its own.
         schema.Type<Question>()
             .AddField("mySubmission", "What the signed-in user answered and whether it was correct, or null")
-            .ResolveAsync<ISubmissionService, CurrentUser>((question, submissions, currentUser) =>
-                submissions.GetSubmission(question.Id, currentUser.Id));
+            .ResolveAsync<IServiceScopeFactory, CurrentUser>((question, scopes, currentUser) =>
+                GetSubmission(scopes, question.Id, currentUser.Id));
         schema.Type<Question>()
             .AddField("myUsedHints", "The answers to the hints that the signed-in user has used")
-            .ResolveAsync<IHintService, CurrentUser>((question, hints, currentUser) =>
-                hints.GetUsedHints(question.Id, currentUser.Id));
+            .ResolveAsync<IServiceScopeFactory, CurrentUser>((question, scopes, currentUser) =>
+                GetUsedHints(scopes, question.Id, currentUser.Id));
         schema.Query()
             .AddField("me", "The signed-in user, or null")
             .Resolve<CurrentUser>((db, currentUser) => currentUser.Load());
@@ -116,5 +118,17 @@ public static class SchemaExtensions
         // Reported as a GraphQL error instead.
         schema.Type<SubmissionResult>().RemoveField("error");
         schema.Subscription().AddFrom<UserEventSubscriptions>();
+    }
+
+    private static async Task<SubmissionResult?> GetSubmission(IServiceScopeFactory scopes, Guid questionId, Guid? userId)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<ISubmissionService>().GetSubmission(questionId, userId);
+    }
+
+    private static async Task<List<UsedHint>> GetUsedHints(IServiceScopeFactory scopes, Guid questionId, Guid? userId)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<IHintService>().GetUsedHints(questionId, userId);
     }
 }

@@ -32,4 +32,11 @@ public class QuestionMutations(IQuestionService questionService, IQuestionImageS
         var result = await questionService.VerifyQuestion(questionId, challengeDate);
         return result.Question?.Id ?? throw new EntityGraphQLException(result.Error!);
     }
+
+    [GraphQLMutation("Delete an unverified question, but not its image files. Returns its id")]
+    [GraphQLAuthorize(nameof(UserRole.SuperAdmin))]
+    public async Task<Guid> DenyQuestion(Guid questionId) =>
+        await questionService.DenyQuestion(questionId)
+            ? questionId
+            : throw new EntityGraphQLException("This question has already been verified or denied.");
 }

@@ -45,7 +45,8 @@ one from 3 days earlier. In development, every start adds a sample question for 
 3 days ago.
 
 Admins and superadmins can add questions on the New question page. Players only see them after a superadmin has
-approved them on the Verify questions page, where they can also get a date. In development they are gone after the next
+approved them on the Verify questions page, where they can also get a date. Denying a question there deletes it, but
+keeps its images in the blob storage. In development they are gone after the next
 start, so add questions you want to keep to `FootballMoments.Api/Seeding/DailyChallengeSeeder.cs`, with `IsVerified = true`.
 
 The Random question page gives signed-in users any verified question, except the challenges of today and later.

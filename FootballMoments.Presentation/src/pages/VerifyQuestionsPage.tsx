@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { fetchUnverifiedQuestion, verifyQuestion, type BlobImage, type UnverifiedQuestion } from '../api/questions'
+import {
+  denyQuestion,
+  fetchUnverifiedQuestion,
+  verifyQuestion,
+  type BlobImage,
+  type UnverifiedQuestion,
+} from '../api/questions'
 import { useSession } from '../auth/session'
 import { points } from '../format'
 
@@ -9,9 +15,9 @@ export function VerifyQuestionsPage() {
   // Undefined while loading, null when every question is verified.
   const [question, setQuestion] = useState<UnverifiedQuestion | null>()
   const [date, setDate] = useState('')
-  const [verified, setVerified] = useState(false)
+  const [done, setDone] = useState<'verified' | 'denied' | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const [pending, setPending] = useState<'verify' | 'deny' | null>(null)
 
   const show = useCallback((next: UnverifiedQuestion | null) => {
     setQuestion(next)
@@ -29,21 +35,30 @@ export function VerifyQuestionsPage() {
     }
   }, [token, show])
 
-  async function onSubmit(event: FormEvent) {
+  function onSubmit(event: FormEvent) {
     event.preventDefault()
+    void decide('verify')
+  }
+
+  function onDeny() {
+    if (window.confirm('Deny this question? It will be permanently deleted. Its images are kept.')) void decide('deny')
+  }
+
+  async function decide(decision: 'verify' | 'deny') {
     if (!question) return
     setError(null)
-    setVerified(false)
-    setPending(true)
+    setDone(null)
+    setPending(decision)
     try {
-      await verifyQuestion(question.id, date || null, token)
-      setVerified(true)
+      if (decision === 'verify') await verifyQuestion(question.id, date || null, token)
+      else await denyQuestion(question.id, token)
+      setDone(decision === 'verify' ? 'verified' : 'denied')
       setQuestion(undefined)
       show(await fetchUnverifiedQuestion(token))
     } catch (e) {
       setError((e as Error).message)
     } finally {
-      setPending(false)
+      setPending(null)
     }
   }
 
@@ -52,7 +67,7 @@ export function VerifyQuestionsPage() {
   return (
     <main className="card wide">
       <h1>Verify questions</h1>
-      {verified && <p role="status">The question has been verified.</p>}
+      {done && <p role="status">The question has been {done}.</p>}
       {question === undefined && !error && <p>Loading…</p>}
       {question === null && <p>There are no questions to verify.</p>}
       {question && (
@@ -99,7 +114,7 @@ export function VerifyQuestionsPage() {
               <input
                 type="date"
                 value={date}
-                disabled={pending}
+                disabled={!!pending}
                 aria-describedby="date-note"
                 aria-invalid={dateTaken}
                 onChange={(e) => setDate(e.target.value)}
@@ -110,7 +125,12 @@ export function VerifyQuestionsPage() {
                 ? 'There is already a question for this date. Choose another one.'
                 : 'Without a date, the question only appears on the Random question page.'}
             </p>
-            <button disabled={pending || dateTaken}>{pending ? 'Verifying…' : 'Verify question'}</button>
+            <div className="actions">
+              <button disabled={!!pending || dateTaken}>{pending === 'verify' ? 'Verifying…' : 'Verify question'}</button>
+              <button type="button" className="secondary danger" disabled={!!pending} onClick={onDeny}>
+                {pending === 'deny' ? 'Denying…' : 'Deny question'}
+              </button>
+            </div>
           </form>
         </>
       )}
