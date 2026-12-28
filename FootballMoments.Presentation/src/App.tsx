@@ -45,6 +45,7 @@ export default function App() {
       ) : (
         <Routes key="anonymous">
           <Route element={<Layout />}>
+            <Route path="/" element={<HomePage />} />
             <Route path="/daily-challenge" element={<DailyChallengePage />} />
           </Route>
           <Route path="/sign-in" element={<SignInPage />} />

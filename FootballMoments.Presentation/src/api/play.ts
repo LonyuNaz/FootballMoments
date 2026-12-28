@@ -103,6 +103,7 @@ export async function revealHint(hintId: string, token?: string) {
     { hintId },
     token,
   )
+  trackEvent('HintUsed', token)
   return data.useHint
 }
 

@@ -10,7 +10,7 @@ export function Layout() {
     <div className="shell">
       <header>
         <nav>
-          {user && <NavLink to="/">Home</NavLink>}
+          <NavLink to="/">Home</NavLink>
           <NavLink to="/daily-challenge">Daily Challenge</NavLink>
           {user && <NavLink to="/random-question">Random question</NavLink>}
           {user && <NavLink to="/leaderboard">Leaderboard</NavLink>}

@@ -13,6 +13,7 @@ export type UserEventType =
   | 'LeaderboardPageLoaded'
   | 'DailyChallengeSubmitted'
   | 'RandomQuestionSubmitted'
+  | 'HintUsed'
 
 export type UserEvent = {
   id: number
