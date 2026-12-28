@@ -48,7 +48,7 @@ const QUESTION_FIELDS = `
   mySubmission { ${RESULT_FIELDS} }
   myUsedHints { ${USED_HINT_FIELDS} }`
 
-/** Today's challenge where the user is, or null if there is none. Without a token it's an older one. */
+/** Today's challenge where the user is, or null if there is none. Without a token it's yesterday's. */
 export async function fetchDailyChallenge(token?: string) {
   const data = await graphql<{ dailyChallenge: DailyChallenge | null }>(
     `query DailyChallenge($today: DateOnly!) {

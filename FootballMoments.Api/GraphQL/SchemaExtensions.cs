@@ -60,7 +60,7 @@ public static class SchemaExtensions
             .AddField(
                 "dailyChallenge",
                 new { today = ArgumentHelper.Required<DateOnly>() },
-                "The challenge to show today, or null if there is none. Anonymous visitors get the one from 3 days earlier")
+                "The challenge to show today, or null if there is none. Anonymous visitors get yesterday's")
             .ResolveAsync<IDailyChallengeService, CurrentUser>((db, args, challenges, currentUser) =>
                 challenges.GetChallenge(args.today.Value, currentUser.Load() != null));
         schema.Query()

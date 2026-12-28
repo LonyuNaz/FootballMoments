@@ -8,7 +8,7 @@ namespace FootballMoments.Services;
 public class DailyChallengeService(FootballMomentsDbContext db) : IDailyChallengeService
 {
     // Submitting reveals the answer, so without this delay anyone could look up today's answer before signing in.
-    private const int AnonymousDelayInDays = 3;
+    private const int AnonymousDelayInDays = 1;
 
     public async Task<DailyChallenge?> GetChallenge(DateOnly today, bool signedIn)
     {

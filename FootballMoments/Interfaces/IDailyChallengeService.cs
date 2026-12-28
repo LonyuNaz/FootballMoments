@@ -6,7 +6,7 @@ public interface IDailyChallengeService
 {
     /// <summary>
     /// The challenge to show, with its question, image, sub-questions and hints, or null if there is none. Signed-in users get the one for today,
-    /// anonymous visitors an older one.
+    /// anonymous visitors the one for yesterday.
     /// </summary>
     /// <param name="today">Today's date where the visitor is.</param>
     Task<DailyChallenge?> GetChallenge(DateOnly today, bool signedIn);

@@ -40,8 +40,8 @@ These are stored outside the repository. Without them the API still runs, but lo
 
 ### Daily challenges
 
-The Daily Challenge page shows signed-in users the question scheduled for today, and other visitors the
-one from 3 days earlier. In development, every start adds a sample question for today, yesterday and
+The Daily Challenge page shows signed-in users the question scheduled for today, and other visitors
+yesterday's. In development, every start adds a sample question for today, yesterday and
 3 days ago.
 
 Admins and superadmins can add questions on the New question page. Players only see them after a superadmin has

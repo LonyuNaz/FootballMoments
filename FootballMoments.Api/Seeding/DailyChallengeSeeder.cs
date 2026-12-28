@@ -11,7 +11,7 @@ public static class DailyChallengeSeeder
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
 
-        // 3 days ago is the one that visitors who aren't signed in get to see.
+        // Yesterday's is the one that visitors who aren't signed in get to see.
         foreach (var date in new[] { today, today.AddDays(-1), today.AddDays(-3) })
             db.DailyChallenges.Add(new DailyChallenge { ChallengeDate = date, Question = SampleQuestion() });
 
