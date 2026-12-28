@@ -223,7 +223,8 @@ legend {
   flex: 1 1 200px;
 }
 
-.main-answer {
+.main-answer,
+.checkbox {
   display: flex;
   align-items: center;
 }

@@ -19,6 +19,8 @@ public static class SchemaExtensions
         {
             options.Builder.IgnoreProps.Add(nameof(User.PasswordHash));
             options.Builder.IgnoreProps.Add(nameof(User.NormalizedDisplayName));
+            options.Builder.IgnoreProps.Add(nameof(RefreshToken.SecretHash));
+            options.Builder.IgnoreProps.Add(nameof(RefreshToken.PreviousSecretHash));
             options.Schema.AuthorizationService = new DatabaseRoleAuthorization(new HttpContextAccessor());
             options.Schema.IsDevelopment = isDevelopment;
             options.ConfigureSchema(ConfigureSchema);

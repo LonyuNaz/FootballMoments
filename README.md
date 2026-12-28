@@ -38,6 +38,10 @@ Display names are unique; capitals, spaces and invisible characters don't count 
 
 These are stored outside the repository. Without them the API still runs, but logs a warning.
 
+Signing in lasts an hour. With "Stay signed in", the browser also gets a refresh token, which it exchanges for a new
+token when needed. That lasts until the user signs out or hasn't visited for 30 days. `RefreshTokens` has a row for each
+of these sessions, and deleting one ends it within an hour.
+
 ### Daily challenges
 
 The Daily Challenge page shows signed-in users the question scheduled for today, and other visitors

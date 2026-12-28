@@ -1,5 +1,7 @@
 import { createClient } from 'graphql-ws'
-import { graphql, GRAPHQL_URL } from './graphql'
+import { freshToken } from '../auth/freshToken'
+import { graphql } from './graphql'
+import { GRAPHQL_URL } from './request'
 
 // The events this app sends. The API accepts any name of up to 50 characters.
 export type UserEventType =
@@ -57,7 +59,12 @@ export function subscribeToEvents(token: string, handlers: SubscriptionHandlers)
   }
 
   const client = createClient({
-    url: `${GRAPHQL_URL.replace(/^http/, 'ws')}?access_token=${encodeURIComponent(token)}`,
+    // Also called for every reconnect, by when the token can have expired.
+    url: async () => {
+      // If the API can't be reached, connecting fails as well and is tried again.
+      const current = await freshToken(token).catch(() => token)
+      return `${GRAPHQL_URL.replace(/^http/, 'ws')}?access_token=${encodeURIComponent(current)}`
+    },
     retryAttempts: Infinity,
     // By default a refused connection is fatal, which is what happens while the API restarts.
     shouldRetry: () => true,

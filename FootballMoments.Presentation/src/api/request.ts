@@ -7,12 +7,13 @@ type GraphQLResponse<T> = {
   errors?: { message: string }[]
 }
 
-export async function graphql<T>(
+/** Sends the token as it is. Use graphql instead, which replaces an expired one. */
+export async function request<T>(
   query: string,
   variables: Record<string, unknown>,
   token?: string,
 ): Promise<T> {
-  const request = JSON.stringify({ query, variables })
+  const content = JSON.stringify({ query, variables })
   let body: GraphQLResponse<T>
   try {
     const response = await fetch(GRAPHQL_URL, {
@@ -21,10 +22,10 @@ export async function graphql<T>(
         'Content-Type': 'application/json',
         ...(token && { Authorization: `Bearer ${token}` }),
       },
-      body: request,
+      body: content,
       // Let the request finish even if the user leaves the page. Browsers refuse this above 64 KB,
       // and a character can take 3 bytes.
-      keepalive: request.length < 20_000,
+      keepalive: content.length < 20_000,
     })
     body = await response.json()
   } catch {

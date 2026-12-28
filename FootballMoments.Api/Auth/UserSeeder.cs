@@ -72,7 +72,11 @@ public class UserSeeder(
         user.Role = UserRole.SuperAdmin;
         if (user.PasswordHash == "" ||
             passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password) == PasswordVerificationResult.Failed)
+        {
             user.PasswordHash = passwordHasher.HashPassword(user, password);
+            // Otherwise whoever knew the old password could stay signed in.
+            await db.RefreshTokens.Where(t => t.UserId == user.Id).ExecuteDeleteAsync();
+        }
 
         await db.SaveChangesAsync();
     }

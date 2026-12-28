@@ -11,6 +11,7 @@ namespace FootballMoments.EntityFramework.Context;
 public abstract class FootballMomentsDbContext(DbContextOptions options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<UserTotalScore> UserTotalScores => Set<UserTotalScore>();
     public DbSet<UserEvent> UserEvents => Set<UserEvent>();
     public DbSet<Question> Questions => Set<Question>();
@@ -37,6 +38,12 @@ public abstract class FootballMomentsDbContext(DbContextOptions options) : DbCon
             user.Property(u => u.DisplayName).HasMaxLength(50);
             user.HasIndex(u => u.NormalizedDisplayName).IsUnique();
             user.Property(u => u.Role).HasConversion<string>().HasMaxLength(20).HasDefaultValue(UserRole.User);
+        });
+
+        modelBuilder.Entity<RefreshToken>(refreshToken =>
+        {
+            refreshToken.Property(t => t.SecretHash).HasMaxLength(64);
+            refreshToken.Property(t => t.PreviousSecretHash).HasMaxLength(64);
         });
 
         // One per user.

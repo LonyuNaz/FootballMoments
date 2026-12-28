@@ -148,6 +148,37 @@ namespace FootballMoments.EntityFramework.Migrations
                     b.ToTable("QuestionImages");
                 });
 
+            modelBuilder.Entity("FootballMoments.EntityFramework.Models.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PreviousSecretHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ReplacedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SecretHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("FootballMoments.EntityFramework.Models.SubQuestion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -409,6 +440,17 @@ namespace FootballMoments.EntityFramework.Migrations
                         .IsRequired();
 
                     b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("FootballMoments.EntityFramework.Models.RefreshToken", b =>
+                {
+                    b.HasOne("FootballMoments.EntityFramework.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("FootballMoments.EntityFramework.Models.SubQuestion", b =>

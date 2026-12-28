@@ -70,6 +70,7 @@ builder.Services
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddScoped<UserSeeder>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 builder.Services.AddScoped<IUserEventService, UserEventService>();
 builder.Services.AddScoped<ISubmissionService, SubmissionService>();
 builder.Services.AddScoped<IDailyChallengeService, DailyChallengeService>();

@@ -6,7 +6,7 @@ export function SignUpPage() {
   const { error, pending, onSubmit } = useAuthForm(async (form) => {
     const password = String(form.get('password'))
     if (password !== form.get('confirmPassword')) throw new Error('Passwords do not match.')
-    return signUp(String(form.get('email')), password, String(form.get('displayName')))
+    return signUp(String(form.get('email')), password, String(form.get('displayName')), form.has('staySignedIn'))
   })
 
   return (
@@ -28,6 +28,10 @@ export function SignUpPage() {
         <label>
           Confirm password
           <input name="confirmPassword" type="password" autoComplete="new-password" required />
+        </label>
+        <label className="checkbox">
+          <input name="staySignedIn" type="checkbox" />
+          Stay signed in
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         <button disabled={pending}>{pending ? 'Creating account…' : 'Sign up'}</button>

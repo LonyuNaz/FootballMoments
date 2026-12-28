@@ -153,6 +153,37 @@ namespace FootballMoments.EntityFramework.Migrations.AzureSql
                     b.ToTable("QuestionImages");
                 });
 
+            modelBuilder.Entity("FootballMoments.EntityFramework.Models.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PreviousSecretHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("ReplacedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SecretHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("FootballMoments.EntityFramework.Models.SubQuestion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -418,6 +449,17 @@ namespace FootballMoments.EntityFramework.Migrations.AzureSql
                         .IsRequired();
 
                     b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("FootballMoments.EntityFramework.Models.RefreshToken", b =>
+                {
+                    b.HasOne("FootballMoments.EntityFramework.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("FootballMoments.EntityFramework.Models.SubQuestion", b =>
