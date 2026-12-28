@@ -92,6 +92,23 @@ public static class SchemaExtensions
             .AddField("leaderboard", "The 10 users with the most points for Daily Challenges, best first")
             .ResolveAsync<ILeaderboardService>((db, leaderboard) => leaderboard.GetTopUsers())
             .RequiresAnyRole(nameof(UserRole.User), nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
+        schema.Query()
+            .AddField(
+                "answerSuggestions",
+                new { search = ArgumentHelper.Required<string>() },
+                "Names to offer while someone types an answer, best match first. Empty below 2 letters or numbers")
+            .ResolveAsync<IAnswerSuggestionService, CurrentUser>((db, args, suggestions, currentUser) =>
+                suggestions.GetSuggestions(args.search.Value ?? "", currentUser.Load() != null));
+        schema.AddType<AlbumDay>(nameof(AlbumDay), "One date in a user's album").AddAllFields();
+        schema.AddType<AlbumResult>(nameof(AlbumResult), "The Daily Challenges a user collected").AddAllFields();
+        schema.Query()
+            .AddField(
+                "myAlbum",
+                new { today = ArgumentHelper.Required<DateOnly>() },
+                "The signed-in user's Daily Challenges of the last 4 weeks, and how many they answered in a row")
+            .ResolveAsync<IAlbumService, CurrentUser>((db, args, album, currentUser) =>
+                album.GetAlbum(args.today.Value, currentUser.Id!.Value))
+            .RequiresAnyRole(nameof(UserRole.User), nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
         // EntityGraphQL resolves these two at the same time, but a DbContext can only run one query at a time. So each
         // gets its own.
         schema.Type<Question>()

@@ -1,5 +1,4 @@
 using System.Data;
-using System.Text;
 using FootballMoments.Dto;
 using FootballMoments.EntityFramework.Context;
 using FootballMoments.EntityFramework.Models;
@@ -128,31 +127,9 @@ public class SubmissionService(FootballMomentsDbContext db, IDailyChallengeServi
     private static SubQuestionResult Judge(SubmissionText submissionText)
     {
         var answers = submissionText.SubQuestion!.Answers;
-        var input = Normalize(submissionText.Text);
-        // Text without any of these letters or numbers normalizes to nothing, which must not match another such text.
-        var match = input == "" ? null : answers.FirstOrDefault(a => Normalize(a.Text) == input);
+        var match = AnswerText.FindMatch(submissionText.Text, answers, a => a.Text);
         var answer = match ?? answers.FirstOrDefault(a => a.IsMainAnswer) ?? answers.FirstOrDefault();
         return new SubQuestionResult(submissionText, answer, IsCorrect: match is not null);
-    }
-
-    /// <summary>Lower-cases the text, replaces accented letters with plain ones and drops everything except a-z and 0-9.</summary>
-    private static string Normalize(string text)
-    {
-        // Form D splits "ü" into "u" and a separate accent, which is then dropped with the other characters.
-        var letters = text.Normalize(NormalizationForm.FormD).ToLowerInvariant().Select(c => c switch
-        {
-            >= 'a' and <= 'z' or >= '0' and <= '9' => c.ToString(),
-            // Letters that Unicode doesn't split.
-            'ø' => "o",
-            'ł' => "l",
-            'đ' => "d",
-            'ı' => "i",
-            'ß' => "ss",
-            'æ' => "ae",
-            'œ' => "oe",
-            _ => "",
-        });
-        return string.Concat(letters);
     }
 
     private static SubmissionResult Failed(string error) => new(null, [], Error: error);

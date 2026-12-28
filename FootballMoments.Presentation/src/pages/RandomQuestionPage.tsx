@@ -37,18 +37,27 @@ function RandomQuestion({ previousId }: { previousId: RefObject<string | null> }
     }
   }, [token, previousId])
 
+  const another = () => navigate('/random-question', { replace: true })
+
   return (
-    <main className="card challenge">
-      <h1>Random question</h1>
-      {question === undefined && !error && <p>Loading…</p>}
-      {question === null && <p>There are no questions left for you to play. Come back later!</p>}
+    <main className="page">
+      <h1 className="sr-only">Random question</h1>
+      {question === undefined && !error && <p className="notice">Loading…</p>}
+      {question === null && <p className="notice">There are no questions left for you to play. Come back later!</p>}
       {question && (
-        <>
-          <PlayQuestion question={question} />
-          <button type="button" className="secondary submit" onClick={() => navigate('/random-question', { replace: true })}>
-            Skip
-          </button>
-        </>
+        <PlayQuestion
+          question={question}
+          label="Practice moment"
+          beforeResult={
+            <button type="button" className="secondary" onClick={another}>Skip this one</button>
+          }
+          afterResult={() => (
+            <div className="after">
+              <p>Practice points don't count for the Leaderboard.</p>
+              <button type="button" onClick={another}>Next question</button>
+            </div>
+          )}
+        />
       )}
       {error && <p className="error" role="alert">{error}</p>}
     </main>

@@ -1,0 +1,304 @@
+# Names that players are offered while they type an answer, next to the answers of the questions themselves.
+# One name per line; lines that start with # are ignored. Use the spelling your questions accept as an answer.
+# A typed answer that is exactly one of these names never counts as a typo of another answer:
+# "Iceland" is not accepted for "Ireland".
+
+# National teams
+Albania
+Algeria
+Angola
+Argentina
+Armenia
+Australia
+Austria
+Belgium
+Bolivia
+Bosnia and Herzegovina
+Brazil
+Bulgaria
+Burkina Faso
+Cameroon
+Canada
+Cape Verde
+Chile
+China
+Colombia
+Costa Rica
+Croatia
+Cuba
+Czech Republic
+Czechoslovakia
+Denmark
+DR Congo
+East Germany
+Ecuador
+Egypt
+El Salvador
+England
+Estonia
+Finland
+France
+Gabon
+Gambia
+Georgia
+Germany
+Ghana
+Greece
+Guinea
+Haiti
+Honduras
+Hungary
+Iceland
+Iran
+Iraq
+Ireland
+Israel
+Italy
+Ivory Coast
+Jamaica
+Japan
+Jordan
+Kazakhstan
+Kosovo
+Kuwait
+Latvia
+Lithuania
+Luxembourg
+Mali
+Malta
+Mexico
+Moldova
+Montenegro
+Morocco
+Netherlands
+New Zealand
+Nigeria
+North Korea
+North Macedonia
+Northern Ireland
+Norway
+Panama
+Paraguay
+Peru
+Poland
+Portugal
+Qatar
+Romania
+Russia
+Saudi Arabia
+Scotland
+Senegal
+Serbia
+Slovakia
+Slovenia
+South Africa
+South Korea
+Soviet Union
+Spain
+Sweden
+Switzerland
+Togo
+Trinidad and Tobago
+Tunisia
+Turkey
+Ukraine
+United Arab Emirates
+United States
+Uruguay
+Uzbekistan
+Venezuela
+Wales
+West Germany
+Yugoslavia
+Zambia
+
+# Clubs
+AC Milan
+Ajax
+Arsenal
+AS Roma
+Aston Villa
+Atalanta
+Athletic Bilbao
+Atletico Madrid
+AZ
+Barcelona
+Bayer Leverkusen
+Bayern Munich
+Benfica
+Boca Juniors
+Borussia Dortmund
+Borussia Monchengladbach
+Celtic
+Chelsea
+Club Brugge
+Dynamo Kyiv
+Everton
+FC Porto
+FC Twente
+Feyenoord
+Fiorentina
+Flamengo
+Galatasaray
+Hamburger SV
+Inter
+Juventus
+Lazio
+Leeds United
+Leicester City
+Liverpool
+Lyon
+Manchester City
+Manchester United
+Marseille
+Monaco
+Napoli
+Newcastle United
+Nottingham Forest
+Olympiacos
+Paris Saint-Germain
+PSV
+Rangers
+RB Leipzig
+Real Madrid
+Real Sociedad
+Red Star Belgrade
+River Plate
+Santos
+Schalke 04
+Sevilla
+Shakhtar Donetsk
+Sporting CP
+Steaua Bucharest
+Tottenham Hotspur
+Valencia
+Villarreal
+Werder Bremen
+West Ham United
+
+# Players
+Alan Shearer
+Alessandro Del Piero
+Alfredo Di Stefano
+Andrea Pirlo
+Andres Iniesta
+Andriy Shevchenko
+Angel Di Maria
+Antoine Griezmann
+Arjen Robben
+Bobby Charlton
+Bobby Moore
+Carles Puyol
+Carlos Alberto
+Carlos Tevez
+Clarence Seedorf
+Cristiano Ronaldo
+David Beckham
+David Villa
+Dennis Bergkamp
+Didier Drogba
+Diego Forlan
+Diego Maradona
+Dirk Kuyt
+Edgar Davids
+Edinson Cavani
+Edwin van der Sar
+Eric Cantona
+Erling Haaland
+Eusebio
+Fabio Cannavaro
+Fernando Torres
+Ferenc Puskas
+Francesco Totti
+Frank de Boer
+Frank Lampard
+Frank Rijkaard
+Franz Beckenbauer
+Gabriel Batistuta
+Gareth Bale
+Gary Lineker
+Geoff Hurst
+George Best
+Gerd Muller
+Gianluigi Buffon
+Giovanni van Bronckhorst
+Gonzalo Higuain
+Harry Kane
+Henrik Larsson
+Hristo Stoichkov
+Iker Casillas
+Jaap Stam
+Jari Litmanen
+Johan Cruyff
+Johan Neeskens
+John Heitinga
+Jurgen Klinsmann
+Kaka
+Karim Benzema
+Kevin De Bruyne
+Klaas-Jan Huntelaar
+Kylian Mbappe
+Lev Yashin
+Lionel Messi
+Lothar Matthaus
+Luis Figo
+Luis Suarez
+Luka Modric
+Marc Overmars
+Marco Materazzi
+Marco van Basten
+Mario Gotze
+Mario Kempes
+Mark van Bommel
+Memphis Depay
+Michael Ballack
+Michael Owen
+Michel Platini
+Miroslav Klose
+Mohamed Salah
+Neymar
+Nigel de Jong
+Oliver Kahn
+Paolo Maldini
+Paolo Rossi
+Patrick Kluivert
+Paul Gascoigne
+Paul Scholes
+Pavel Nedved
+Pele
+Peter Schmeichel
+Philipp Lahm
+Rafael van der Vaart
+Raul
+Rivaldo
+Robert Lewandowski
+Roberto Baggio
+Roberto Carlos
+Robin van Persie
+Roger Milla
+Romario
+Ronald de Boer
+Ronald Koeman
+Ronaldinho
+Ronaldo
+Roy Keane
+Rudi Voller
+Ruud Gullit
+Ruud van Nistelrooy
+Ryan Giggs
+Samuel Eto'o
+Sergio Aguero
+Sergio Ramos
+Socrates
+Steven Gerrard
+Teddy Sheringham
+Thierry Henry
+Thomas Muller
+Virgil van Dijk
+Wayne Rooney
+Wesley Sneijder
+Xabi Alonso
+Xavi
+Zico
+Zinedine Zidane
+Zlatan Ibrahimovic
