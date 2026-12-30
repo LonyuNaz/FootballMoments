@@ -25,12 +25,12 @@ export function Layout() {
         <TopBar />
         <Outlet />
         <nav className="tabs" aria-label="Main">
-          <NavLink to="/daily-challenge"><TodayIcon />Today</NavLink>
+          <NavLink to="/daily-challenge"><TodayIcon />Daily</NavLink>
           {session ? (
             <>
-              <NavLink to="/random-question"><PracticeIcon />Practice</NavLink>
+              <NavLink to="/random-question"><PracticeIcon />Random</NavLink>
               <NavLink to="/leaderboard"><LeaderboardIcon />Leaderboard</NavLink>
-              <NavLink to="/album"><AlbumIcon />Album</NavLink>
+              <NavLink to="/album"><AlbumIcon />Profile</NavLink>
             </>
           ) : (
             <>

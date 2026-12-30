@@ -7,7 +7,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FootballMoments.Services;
 
-public class SubmissionService(FootballMomentsDbContext db, IDailyChallengeService dailyChallenges) : ISubmissionService
+public class SubmissionService(
+    FootballMomentsDbContext db, IDailyChallengeService dailyChallenges, IKnownNameService knownNames) : ISubmissionService
 {
     private const string AlreadyAnswered = "You have already answered this question.";
 
@@ -39,8 +40,9 @@ public class SubmissionService(FootballMomentsDbContext db, IDailyChallengeServi
             Texts = [.. inputs.Select(i => new SubmissionText { SubQuestionId = i.SubQuestionId, Text = i.Text.Trim() })],
         };
         db.Submissions.Add(submission);
+        var known = await knownNames.GetNames();
         if (userId is not null)
-            submission.Score = new SubmissionScore { Score = await CalculateScore(question, Judge(submission), userId.Value) };
+            submission.Score = new SubmissionScore { Score = await CalculateScore(question, Judge(submission, known), userId.Value) };
 
         var countsForTotal = submission.Score is not null && isDailyChallenge &&
             question.DailyChallenge is { } challenge && dailyChallenges.IsToday(challenge.ChallengeDate);
@@ -58,7 +60,7 @@ public class SubmissionService(FootballMomentsDbContext db, IDailyChallengeServi
             return Failed(AlreadyAnswered);
         }
 
-        return Judge(submission);
+        return Judge(submission, known);
     }
 
     public async Task<SubmissionResult?> GetSubmission(Guid questionId, Guid? userId)
@@ -70,7 +72,7 @@ public class SubmissionService(FootballMomentsDbContext db, IDailyChallengeServi
             .Include(s => s.Texts).ThenInclude(t => t.SubQuestion!.Answers)
             .Include(s => s.Score)
             .SingleOrDefaultAsync(s => s.QuestionId == questionId && s.UserId == userId);
-        return submission is null ? null : Judge(submission);
+        return submission is null ? null : Judge(submission, await knownNames.GetNames());
     }
 
     /// <summary>
@@ -123,13 +125,16 @@ public class SubmissionService(FootballMomentsDbContext db, IDailyChallengeServi
         return Math.Max(0, (int)points - penalties);
     }
 
-    private static SubmissionResult Judge(Submission submission) =>
-        new(submission, [.. submission.Texts.OrderBy(t => t.SubQuestion!.Position).Select(Judge)], submission.Score?.Score);
+    private static SubmissionResult Judge(Submission submission, KnownNameList known) =>
+        new(
+            submission,
+            [.. submission.Texts.OrderBy(t => t.SubQuestion!.Position).Select(t => Judge(t, known))],
+            submission.Score?.Score);
 
-    private static SubQuestionResult Judge(SubmissionText submissionText)
+    private static SubQuestionResult Judge(SubmissionText submissionText, KnownNameList known)
     {
         var answers = submissionText.SubQuestion!.Answers;
-        var match = AnswerText.FindMatch(submissionText.Text, answers, a => a.Text);
+        var match = AnswerText.FindMatch(submissionText.Text, answers, a => a.Text, known);
         var answer = match ?? answers.FirstOrDefault(a => a.IsMainAnswer) ?? answers.FirstOrDefault();
         return new SubQuestionResult(submissionText, answer, IsCorrect: match is not null);
     }

@@ -132,6 +132,22 @@ namespace FootballMoments.EntityFramework.Migrations
                     b.ToTable("HintAnswers");
                 });
 
+            modelBuilder.Entity("FootballMoments.EntityFramework.Models.KnownName", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("KnownNames");
+                });
+
             modelBuilder.Entity("FootballMoments.EntityFramework.Models.Question", b =>
                 {
                     b.Property<Guid>("Id")

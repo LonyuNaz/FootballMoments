@@ -1,0 +1,625 @@
+Paris Saint-Germain
+Paris FC
+Red Star FC
+Racing Club de France
+FC Versailles
+Amiens SC
+FC Chambly
+Angers SCO
+Girondins de Bordeaux
+Stade Malherbe Caen
+Dijon FCO
+EA Guingamp
+Lille OSC
+Olympique Lyonnais
+Olympique de Marseille
+FC Metz
+Montpellier HSC
+FC Nantes
+OGC Nice
+Stade Rennais FC
+AS Saint-Étienne
+RC Strasbourg
+Toulouse FC
+ES Troyes AC
+Stade de Reims
+Nîmes Olympique
+AC Ajaccio
+GFC Ajaccio
+AJ Auxerre
+Bourg-en-Bresse 01
+Stade Brestois 29
+LB Châteauroux
+Clermont Foot 63
+Le Havre AC
+RC Lens
+FC Lorient
+AS Nancy Lorraine
+Chamois Niortais FC
+US Orléans
+US Quevilly-Rouen Métropole
+FC Sochaux-Montbéliard
+Tours FC
+Valenciennes FC
+AC Arles-Avignon
+SC Bastia
+CA Bastia
+AS Beauvais Oise
+Racing Besançon
+US Boulogne
+AS Cannes
+FCO Charleville
+US Créteil
+SAS Épinal
+Évian TG FC
+Grenoble Foot 38
+FC Gueugnon
+FC Istres
+Stade Lavallois
+Le Mans FC
+FC Libourne-Saint-Seurin
+CS Louhans-Cuiseaux
+FC Martigues
+FC Mulhouse
+Perpignan FC
+FC Rouen
+CS Sedan-Ardennes
+FC Sète
+Stade Briochin
+Sporting Toulon Var
+ASOA Valence
+Vannes OC
+Wasquehal Foot
+Rodez AF
+AS Béziers
+Angoulême-Soyaux Charente
+Pau FC
+USL Dunkerque
+Le Puy
+US Concarneau
+FC Annecy
+SO Cholet
+GOAL FC
+Marignane GCB
+FC Villefranche
+US Avranches
+AS Saint-Priest
+Arsenal FC
+Chelsea FC
+Tottenham Hotspur FC
+West Ham United FC
+Fulham FC
+Charlton Athletic FC
+Crystal Palace FC
+Wimbledon FC
+AFC Wimbledon
+Kingstonian FC
+Queens Park Rangers FC
+Millwall FC
+Brentford FC
+Leyton Orient FC
+Barnet FC
+Dagenham & Redbridge FC
+Bromley FC
+Hayes & Yeading United FC
+Welling United FC
+Sutton United FC
+Thames AFC (1928-1932)
+Hampton & Richmond Borough FC
+Haringey Borough FC
+Carshalton Athletic FC
+Dulwich Hamlet FC
+Wealdstone FC
+Everton FC
+Liverpool FC
+Blackburn Rovers FC
+Burnley FC
+Blackpool FC
+South Shore FC
+Preston North End FC
+AFC Fylde
+Darwen FC (1870-2009)
+Bootle FC (1879-1893)
+Nelson FC
+Manchester United FC
+Manchester City FC
+Oldham Athletic AFC
+Bolton Wanderers FC
+Wigan Athletic FC
+Wigan Borough FC (1920-1931)
+Atherton Collieries
+Stockport County FC
+Bury FC
+Rochdale AFC
+Altrincham FC
+Droylsden FC
+Hyde United FC
+Stalybridge Celtic FC
+Salford City FC
+Aston Villa FC
+Birmingham City FC
+Newcastle United FC
+Newcastle West End FC
+Newcastle East End FC
+Ashington AFC
+South Shields FC
+Gateshead FC
+Southampton FC
+Aldershot Town FC
+Portsmouth FC
+Eastleigh FC
+Havant & Waterlooville FC
+Sunderland AFC
+Leicester City FC
+Loughborough FC (1886-1900)
+West Bromwich Albion FC
+Coventry City FC
+Wolverhampton Wanderers FC
+Walsall FC
+Solihull Moors FC
+Stafford Rangers FC
+Stourbridge FC
+York City FC
+Middlesbrough FC
+Middlesbrough Ironopolis FC (1889-1894)
+Scarborough Athletic FC
+Scarborough FC (1879-2007)
+Harrogate Town AFC
+Leeds United FC
+Leeds City FC (1904-1919)
+Bradford City AFC
+Bradford Park Avenue AFC
+Huddersfield Town AFC
+FC Halifax Town
+Farsley Celtic FC
+Guiseley AFC
+Hull City AFC
+North Ferriby United AFC
+Sheffield Wednesday FC
+Sheffield United FC
+Barnsley FC
+Rotherham United FC
+Rotherham County FC (1870-1925)
+Rotherham Town FC (1899-1925)
+Doncaster Rovers FC
+Stoke City FC
+Port Vale FC
+Burton Albion FC
+Burton United FC (1901-1910)
+Burton Swifts FC (1871-1901)
+Burton Wanderers FC (1871-1901)
+Tamworth FC
+Derby County FC
+Norwich City FC
+King's Lynn FC
+Watford FC
+Hitchin Town FC
+Oxford United FC
+Oxford City FC
+Peterborough United FC
+Cambridge United FC
+Histon FC
+Ipswich Town FC
+Notts County FC
+Nottingham Forest FC
+Mansfield Town FC
+AFC Bournemouth
+Weymouth FC
+Reading FC
+Maidenhead United FC
+Slough Town FC
+Brighton & Hove Albion FC
+Eastbourne Borough FC
+Lewes FC
+Crawley Town FC
+Chichester City FC
+Swindon Town FC
+Chippenham Town FC
+Colchester United FC
+Southend United FC
+Braintree Town FC
+Grays Athletic FC
+Canvey Island FC
+Billericay Town FC
+Maldon & Tiptree FC
+Lincoln City FC
+Scunthorpe United FC
+Boston United FC
+Gainsborough Trinity FC
+Grimsby Town FC
+Bristol City FC
+Bristol Rovers FC
+Tranmere Rovers FC
+Southport FC
+New Brighton Tower FC (1898-1901)
+Plymouth Argyle FC
+Exeter City FC
+Torquay United FC
+Gillingham FC
+Maidstone United FC
+Dartford FC
+Dover Athletic FC
+Ebbsfleet United FC
+Luton Town FC
+Milton Keynes Dons FC
+Wycombe Wanderers FC
+Yeovil Town FC
+Bath City FC
+Weston-super-Mare AFC
+Forest Green Rovers FC
+Cheltenham Town FC
+Kidderminster Harriers FC
+Woking FC
+Metropolitan Police FC
+Dorking Wanderers FC
+Chesterfield FC
+Alfreton Town FC
+Glossop North End AFC
+Carlisle United FC
+Barrow AFC
+Workington AFC
+Northampton Town FC
+Rushden & Diamonds (1992-2011)
+AFC Rushden & Diamonds
+Kettering Town FC
+Shrewsbury Town FC
+Telford United FC (1872-2004)
+AFC Telford United
+Chester FC
+Crewe Alexandra FC
+Macclesfield Town FC
+Northwich Victoria FC
+Nantwich Town FC
+Fleetwood Town FC
+Accrington Stanley FC
+Accrington FC (1878-1896)
+Morecambe FC
+Chorley FC
+Hereford FC (2014-)
+Hereford United FC (1924-2014)
+St. Albans City FC
+Boreham Wood FC
+Stevenage FC
+Hartlepool United FC
+Darlington FC
+Durham City AFC
+Salisbury City FC (1947-2014)
+Salisbury FC (2015-)
+Nuneaton Borough FC
+Berwick Rangers
+Atlético Madrid
+Atlético Madrid B
+Real Madrid
+Real Madrid B
+Getafe CF
+Rayo Vallecano
+AD Alcorcón
+CF Fuenlabrada
+CF Rayo Majadahonda
+Málaga CF
+Málaga CF B
+Sevilla FC
+Sevilla FC B
+Real Betis
+Algeciras CF
+UD Almería
+Cádiz CF
+Córdoba CF
+Écija Balompié
+Real Jaén CF
+Granada CF
+Granada 74
+FC Barcelona
+FC Barcelona B
+RCD Espanyol
+UE Sant Andreu
+Gimnàstic Tarragona
+Girona FC
+CF Reus
+Lleida Esportiu
+UE Lleida (1939-2011)
+RCD La Coruña
+RC Celta Vigo
+SD Compostela
+Racing Ferrol
+Valencia CF
+Levante UD
+Alicante CF
+Hércules CF
+CD Alcoyano
+Elche CF
+CD Castellón
+Villarreal CF
+Villarreal CF B
+CD Eldense
+Real Sociedad
+Real Sociedad B
+Deportivo Alavés
+SD Eibar
+Athletic Club Bilbao
+Athletic Club Bilbao B
+Sporting Gijón
+Albacete Balompié
+CD Guadalajara
+CD Badajoz
+CF Extremadura (-2010)
+Extremadura UD
+CP Mérida
+Mérida AD
+Burgos CF
+CD Mirandés
+Real Murcia CF
+UCAM Murcia
+CF Ciudad de Murcia
+FC Cartagena
+Real Zaragoza
+SD Huesca
+UD Las Palmas
+Universidad Las Palmas
+RCD Mallorca
+RCD Mallorca B
+CD Atlético Baleares
+CD Tenerife
+CA Osasuna
+CD Leganés
+Cultural Leonesa
+UE Llagostera
+CD Logroñés
+UD Logroñés
+SD Logroñés
+Lorca FC
+CD Lugo
+CD Numancia
+CD Ourense
+Real Oviedo
+Polideportivo Ejido
+SD Ponferradina
+Pontevedra CF
+Real Unión
+Recreativo Huelva
+CE Sabadell
+UD Salamanca
+Real Racing Santander
+Terrassa FC
+CD Toledo
+Real Valladolid CF
+UD Vecindario
+Xerez CD
+Real Madrid Castilla
+Club Marino Luanco
+CF Illueca
+UD Socuéllamos
+UM Escobedo
+Gimnástica Segoviana
+Zamora CF
+Comillas CF
+CD El Álamo
+El Palmar CF
+Bergantiños FC
+Tolosa CF
+CF Badalona
+CA Antoniano
+CD Peña Azagresa
+CD Becerril
+UD Melilla
+SD Amorebieta
+UD Ibiza
+CD Ebro
+CF Villanovense
+Union Mutilvera
+CD Calahorra
+Lorca FC (2003-2022)
+CF Lorca Deportiva
+Ontinyent CF (1947-2019)
+Ontinyent 1931 CF
+SL Benfica
+SL Benfica B
+Sporting CP
+Os Belenenses
+Casa Pia
+UD Vilafranquense (-2023)
+CD Mafra
+SC União Torreense
+CD Cova Piedade
+Estoril Praia
+FC Porto
+FC Porto B
+Boavista FC
+UD Oliveirense
+CD Aves
+AVS Futebol
+GD Chaves
+CD Feirense
+Vitória de Guimarães
+Vitória de Setúbal
+CS Marítimo
+CD Nacional Madeira
+Moreirense FC
+FC Paços de Ferreira
+Portimonense SC
+Rio Ave FC
+SC Braga
+FC Vizela
+CD Tondela
+Académica de Coimbra
+FC Arouca
+FC Penafiel
+SC Beira-Mar
+Desportivo de Chaves
+CF Estrela da Amadora
+SC Farense
+Gil Vicente FC
+União de Leiria
+União da Madeira
+SC Salgueiros
+FC Tirsense
+SC Campomaiorense
+FC Felgueiras
+Leça FC
+FC Alverca
+Sporting de Espinho
+Leixões SC
+Naval 1º de Maio
+SC Olhanense
+CD Santa Clara
+CD Trofense
+Varzim SC
+FC Famalicão
+SC Covilhã
+Académico Viseu
+Anadia FC
+AC Marinhense
+CU Fabril Barreiro
+FC Barreirense
+Amarante FC
+FC Vilaverdense
+AS Roma
+SS Lazio
+AC Milan
+FC Internazionale Milano
+Atalanta Bergamo
+US Cremonese
+Brescia Calcio
+AC Monza
+Torino FC
+Juventus
+Alessandria
+Hellas Verona
+AC Chievo Verona
+Venezia FC
+LR Vicenza Virtus
+Calcio Padova
+Cittadella
+Udinese Calcio
+US Triestina Calcio
+Genoa CFC
+UC Sampdoria
+SSC Napoli
+Benevento Calcio
+Avellino
+FC Crotone
+Bari
+Calcio Foggia 1920
+Ravenna FC
+Bologna FC
+US Sassuolo Calcio
+SPAL Ferrara
+Carpi
+AC Cesena (1940-2018)
+Modena FC
+ACF Fiorentina
+Empoli FC
+SS Robur Siena
+AC Pisa
+Ascoli
+Cagliari Calcio
+Frosinone Calcio
+Novara
+Palermo FC
+Parma Calcio
+AC Perugia
+Pescara
+Pro Vercelli
+Salernitana
+Spezia Calcio
+Ternana
+Virtus Entella
+Piacenza Calcio
+US Anconitana ASD
+AC Ancona
+Cosenza Calcio
+SS Fidelis Andria
+US Lecce
+AS Lucchese Libertas
+AC Reggiana
+Urbs Reggina
+Reggina 1914
+ACD Treviso
+ASD Castel di Sangro
+Unione Calcio Albinoleffe
+Calcio Catania
+Como 1907
+AS Livorno Calcio
+ACR Messina SSD
+SS Arezzo
+US Catanzaro
+ASD Virtus Bergamo
+MC Fermana FC
+Gallipoli Football SSD
+ASD US Grosseto
+AS Gubbio
+SS Juve Stabia
+SSD Latina Calcio
+Mantova SSD
+ASD Nocerina
+US Pistoiese
+Portogruaro Calcio ASD
+Rimini FC SSD
+ASD Savoia
+Trapani Calcio
+Varese Calcio
+Virtus Lanciano
+Pordenone Calcio
+Vis Pesaro 1898
+Giana Erminio
+Carrarese Calcio
+Pontedera
+Pro Patria
+AC Renate
+Calcio Lecco
+FC Südtirol
+Feralpisalò
+Sambenedettese
+Potenza Calcio
+Paganese Calcio
+Vibonese Calcio
+Ajax Amsterdam
+Jong Ajax
+DWS Amsterdam
+Amsterdamsche FC
+FC Amsterdam (1972-1982)
+AZ Alkmaar
+AZ Alkmaar II
+SC Telstar
+HFC Haarlem (1889-2010)
+FC Volendam
+Feyenoord Rotterdam
+Sparta Rotterdam
+SBV Excelsior Rotterdam
+ADO Den Haag
+FC Dordrecht
+SV SVV
+Excelsior Maassluis
+Quick Boys
+FC Utrecht
+Jong FC Utrecht
+USV Hercules
+DOS Utrecht
+VV IJsselmeervogels
+SC Cambuur
+SC Heerenveen
+FC Den Bosch
+NAC Breda
+PSV Eindhoven
+Jong PSV
+FC Eindhoven
+RKC Waalwijk
+Willem II Tilburg
+FC Oss
+Helmond Sport
+RBC Roosendaal
+Fortuna Sittard
+Roda JC Kerkrade
+VVV Venlo
+MVV Maastricht
+Rapid JC Heerlen (1954-1962)
+Go Ahead Eagles
+Heracles Almelo
+FC Twente
+PEC Zwolle
+Almere City FC
+Vitesse Arnhem
+BV De Graafschap
+NEC Nijmegen
+FC Groningen
+FC Emmen
