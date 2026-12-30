@@ -5,6 +5,7 @@ import { useSession } from './auth/session'
 import { AlbumPage } from './pages/AlbumPage'
 import { DailyChallengePage } from './pages/DailyChallengePage'
 import { EventsPage } from './pages/EventsPage'
+import { FriendInvitePage } from './pages/FriendInvitePage'
 import { HomePage } from './pages/HomePage'
 import { Layout } from './pages/Layout'
 import { LeaderboardPage } from './pages/LeaderboardPage'
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="/random-question" element={<RandomQuestionPage />} />
             <Route path="/leaderboard" element={<LeaderboardPage />} />
             <Route path="/album" element={<AlbumPage />} />
+            <Route path="/friends/:code" element={<FriendInvitePage />} />
             <Route element={<RequireRole roles={EVENT_VIEWERS} />}>
               <Route path="/events" element={<EventsPage />} />
             </Route>
@@ -51,6 +53,7 @@ export default function App() {
             <Route path="/daily-challenge" element={<DailyChallengePage />} />
             <Route path="/sign-in" element={<SignInPage />} />
             <Route path="/sign-up" element={<SignUpPage />} />
+            <Route path="/friends/:code" element={<FriendInvitePage />} />
           </Route>
           <Route path="*" element={<Navigate to="/sign-in" replace />} />
         </Routes>

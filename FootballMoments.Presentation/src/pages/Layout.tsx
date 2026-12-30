@@ -1,12 +1,23 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAlbum } from '../album/album'
 import { AlbumProvider } from '../album/AlbumProvider'
+import { pendingInvite } from '../api/friends'
 import { useSession } from '../auth/session'
 import { AlbumIcon, FlameIcon, HelpIcon, LeaderboardIcon, PracticeIcon, SignInIcon, TodayIcon } from '../components/icons'
 
 /** The header and the tabs around every page. */
 export function Layout() {
   const { session } = useSession()
+  const navigate = useNavigate()
+
+  // An invite link that was opened before signing in is accepted as soon as the visitor has an account.
+  useEffect(() => {
+    const code = session && pendingInvite.read()
+    if (!code) return
+    pendingInvite.clear()
+    navigate(`/friends/${code}`, { replace: true })
+  }, [session, navigate])
 
   return (
     <AlbumProvider>

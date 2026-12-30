@@ -44,6 +44,8 @@ public class SubmissionService(FootballMomentsDbContext db, IDailyChallengeServi
 
         var countsForTotal = submission.Score is not null && isDailyChallenge &&
             question.DailyChallenge is { } challenge && dailyChallenges.IsToday(challenge.ChallengeDate);
+        // Kept with the score, so that the leaderboards for a week or a month can add up the same points.
+        submission.Score?.CountsForTotal = countsForTotal;
         try
         {
             await Save(submission, countsForTotal);

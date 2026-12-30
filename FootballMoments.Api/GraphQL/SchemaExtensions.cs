@@ -19,6 +19,8 @@ public static class SchemaExtensions
         {
             options.Builder.IgnoreProps.Add(nameof(User.PasswordHash));
             options.Builder.IgnoreProps.Add(nameof(User.NormalizedDisplayName));
+            // Works like a password for becoming someone's friend. Only FriendMutations hands it out, to its owner.
+            options.Builder.IgnoreProps.Add(nameof(User.FriendCode));
             options.Builder.IgnoreProps.Add(nameof(RefreshToken.SecretHash));
             options.Builder.IgnoreProps.Add(nameof(RefreshToken.PreviousSecretHash));
             options.Schema.AuthorizationService = new DatabaseRoleAuthorization(new HttpContextAccessor());
@@ -92,6 +94,16 @@ public static class SchemaExtensions
             .AddField("leaderboard", "The 10 users with the most points for Daily Challenges, best first")
             .ResolveAsync<ILeaderboardService>((db, leaderboard) => leaderboard.GetTopUsers())
             .RequiresAnyRole(nameof(UserRole.User), nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
+        schema.AddEnum<RankingPeriod>(nameof(RankingPeriod), "Which Daily Challenges a ranking counts, by their date");
+        schema.AddType<RankingResult>(nameof(RankingResult), "A leaderboard for one period").AddAllFields();
+        schema.Query()
+            .AddField(
+                "ranking",
+                new { period = RankingPeriod.AllTime, friendsOnly = false, today = ArgumentHelper.Required<DateOnly>() },
+                "The leaderboard for a week, a month or all time, among everyone or among the signed-in user's friends")
+            .ResolveAsync<ILeaderboardService, CurrentUser>((db, args, leaderboard, currentUser) =>
+                leaderboard.GetRanking(args.period, args.friendsOnly, args.today.Value, currentUser.Id!.Value))
+            .RequiresAnyRole(nameof(UserRole.User), nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
         schema.Query()
             .AddField(
                 "answerSuggestions",
@@ -132,6 +144,7 @@ public static class SchemaExtensions
         schema.AddMutationsFrom<AuthMutations>();
         schema.AddMutationsFrom<UserEventMutations>();
         schema.AddMutationsFrom<UserMutations>();
+        schema.AddMutationsFrom<FriendMutations>();
         schema.AddMutationsFrom<SubmissionMutations>();
         schema.AddMutationsFrom<HintMutations>();
         schema.AddMutationsFrom<QuestionMutations>();

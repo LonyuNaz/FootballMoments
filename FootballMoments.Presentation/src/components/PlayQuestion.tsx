@@ -21,7 +21,7 @@ type Props = {
   /** Shown under the questions while they can still be answered. */
   beforeResult?: ReactNode
   /** Shown under the result. */
-  afterResult?: (result: SubmissionResult) => ReactNode
+  afterResult?: (result: SubmissionResult, hintsUsed: number) => ReactNode
   /** Called once the user's answers are stored. */
   onSubmitted?: () => void
 }
@@ -162,7 +162,7 @@ export function PlayQuestion({ question, isDailyChallenge = false, label, before
             return answered && <Verdict key={id} question={text} result={answered} />
           })}
         </ul>
-        {afterResult?.(result)}
+        {afterResult?.(result, usedHints.length)}
       </>
     )
   }

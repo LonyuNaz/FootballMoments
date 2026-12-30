@@ -15,6 +15,10 @@ export type UserEventType =
   | 'DailyChallengeSubmitted'
   | 'RandomQuestionSubmitted'
   | 'HintUsed'
+  | 'ResultShared'
+  | 'FriendInvited'
+  | 'FriendAdded'
+  | 'PitchDrawn'
 
 export type UserEvent = {
   id: number

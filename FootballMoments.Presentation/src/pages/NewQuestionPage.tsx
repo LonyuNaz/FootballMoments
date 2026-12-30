@@ -4,6 +4,7 @@ import { createQuestion } from '../api/questions'
 import { useSession } from '../auth/session'
 import { ImageSelect } from '../components/ImageSelect'
 import { ImageUpload } from '../components/ImageUpload'
+import { PitchEditor, type SavedPitch } from '../components/PitchEditor'
 
 type AnswerDraft = { key: number; text: string }
 type SubQuestionDraft = { key: number; text: string; answers: AnswerDraft[]; mainAnswerKey: number }
@@ -46,6 +47,7 @@ export function NewQuestionPage() {
   const [pending, setPending] = useState(false)
   const [images, setImages] = useState<string[]>([])
   const [imagesError, setImagesError] = useState<string | null>(null)
+  const [drawing, setDrawing] = useState(false)
   const { subQuestions, hints } = draft
 
   // Keeps what was uploaded while the list was still loading.
@@ -81,6 +83,13 @@ export function NewQuestionPage() {
     const answers = remove(subQuestion.answers, key)
     const mainAnswerKey = subQuestion.mainAnswerKey === key ? answers[0].key : subQuestion.mainAnswerKey
     changeSubQuestion(subQuestion.key, { answers, mainAnswerKey })
+  }
+
+  /** Uses a drawn pitch as the question's image, and its shirt colours as a hint unless a hint already has an image. */
+  function applyPitch({ image, shirtsImage, shirts }: SavedPitch) {
+    addImages([image, shirtsImage])
+    const shirtsHint = { ...newHint(), content: 'Show the shirt colours of both teams', answer: shirts, penalty: '4', blobUri: shirtsImage }
+    change({ imageBlobUri: image, hints: hints.some((h) => h.blobUri !== '') ? hints : [...hints, shirtsHint] })
   }
 
   async function onSubmit(event: FormEvent) {
@@ -119,6 +128,12 @@ export function NewQuestionPage() {
     <main className="card wide">
       <h1>New question</h1>
       <ImageUpload token={token} onUploaded={(blobUri) => addImages([blobUri])} />
+      <div className="actions">
+        <button type="button" className="secondary" aria-expanded={drawing} onClick={() => setDrawing(!drawing)}>
+          {drawing ? 'Close the pitch drawing' : 'Draw the pitch instead'}
+        </button>
+      </div>
+      {drawing && <PitchEditor token={token} onSaved={applyPitch} />}
       {imagesError && <p className="error" role="alert">{imagesError}</p>}
       <form onSubmit={onSubmit}>
         {/* Locks everything while saving, so that no changes get lost when the form is cleared. */}

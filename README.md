@@ -67,8 +67,22 @@ incorrect answer.
 A signed-in user's score is `Reward` × correct sub-questions ÷ all sub-questions, rounded, minus the `Penalty` of
 each hint they used, and never below 0.
 
-The Leaderboard page shows signed-in users the 10 highest totals in `UserTotalScores`. A score is only added to the total
-when today's question is answered on the Daily Challenge page, not on the Random question page.
+A score is only added to a user's total, in `UserTotalScores`, when today's question is answered on the Daily
+Challenge page, not on the Practice page. `SubmissionScores.CountsForTotal` records that for each score.
+
+The Leaderboard page has three boards: this week (Monday to Sunday), this month and all time. Each shows the 10
+highest scores, and the user's own place below them if it isn't one of those. All time comes from `UserTotalScores`.
+A week and a month add up the scores that counted for the total, by the date of their challenge, so a challenge that
+is answered later as practice is left out. Scores from before `CountsForTotal` existed are only on the all-time board.
+
+Every board can also be limited to friends. A user gets an invite link on the Leaderboard page, such as
+`/friends/K7M2XQ9PWD`. Whoever opens it while signed in becomes their friend and the other way around; a visitor
+without an account is asked to sign in or create one first, and becomes a friend right after. Either of them can end
+it. The code is in `Users.FriendCode` and never leaves the API except to its owner. `Friendships` has two rows for
+every pair of friends, one in each direction, and a user can have 50 friends at most.
+
+After a Daily Challenge, Share result sends a text without spoilers: the date, a square for each sub-question, the
+score, the number of hints and the row of stickers. The page shows that text before it is sent.
 
 Every Daily Challenge a signed-in user has answered shows as a sticker on the Album page, with the number of
 challenges they answered in a row. Today's challenge doesn't break that row while it is still open, and neither does a
@@ -88,6 +102,13 @@ spelling that your questions accept.
 
 A question can have one image. Admins and superadmins upload images with the button at the top of the New question
 page, and then select them for a question or a hint. An upload never replaces an image with the same name.
+
+They can also draw the image there, with "Draw the pitch instead": click the pitch to place the players of each
+team, drag them into position, pick the scorer and aim the shot. Saving stores two images of 1200 by 720 pixels, one
+with hidden shirts and one with the shirt colours, selects the first for the question and adds a hint that shows the
+second. The drawing is kept in the browser until the next one is started. Players can read the name of an image in
+its address, so the drawing gets a name that says nothing, such as `moment-k7m2xq.png`; give uploaded images such a
+name too.
 
 In development, the images are files in `FootballMoments.Api/question-images`. The API serves that folder itself, at
 `/question-images`, and uploads are written to it. `QuestionImages.BlobUri` is the path of the file in the folder,
