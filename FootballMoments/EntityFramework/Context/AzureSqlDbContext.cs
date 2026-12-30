@@ -18,6 +18,10 @@ public class AzureSqlDbContext(DbContextOptions<AzureSqlDbContext> options) : Fo
         // these through its submissions and its hints.
         modelBuilder.Entity<SubmissionText>().HasOne(t => t.SubQuestion).WithMany().OnDelete(DeleteBehavior.NoAction);
         modelBuilder.Entity<UserHintSubmission>().HasOne(u => u.Question).WithMany().OnDelete(DeleteBehavior.NoAction);
+        // Deleting a user reaches their friendships through UserId. Whoever deletes users has to remove the rows
+        // where they are the friend first.
+        modelBuilder.Entity<Friendship>().HasOne(f => f.Friend).WithMany().HasForeignKey(f => f.FriendId)
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }
 

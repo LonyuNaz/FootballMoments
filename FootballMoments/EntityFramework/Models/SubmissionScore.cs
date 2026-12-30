@@ -11,4 +11,10 @@ public class SubmissionScore
 
     /// <summary>0 or higher, also when the penalties for hints are higher than the points for correct answers.</summary>
     public int Score { get; set; }
+
+    /// <summary>
+    /// Whether these points were added to the user's total: only for a Daily Challenge answered on its own day.
+    /// False for everything from before this was recorded.
+    /// </summary>
+    public bool CountsForTotal { get; set; }
 }

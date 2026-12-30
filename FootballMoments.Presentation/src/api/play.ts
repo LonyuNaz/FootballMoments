@@ -107,8 +107,20 @@ export async function revealHint(hintId: string, token?: string) {
   return data.useHint
 }
 
+/** Names to offer while someone types an answer, best match first. Empty below 2 letters or numbers. */
+export async function fetchSuggestions(search: string, token?: string) {
+  const data = await graphql<{ answerSuggestions: string[] }>(
+    `query AnswerSuggestions($search: String!) {
+      answerSuggestions(search: $search)
+    }`,
+    { search },
+    token,
+  )
+  return data.answerSuggestions
+}
+
 /** YYYY-MM-DD in the user's time zone; toISOString would use UTC. */
-function localDate(date: Date) {
+export function localDate(date: Date) {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }

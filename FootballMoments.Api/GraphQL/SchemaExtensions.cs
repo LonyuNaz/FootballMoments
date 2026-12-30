@@ -19,6 +19,8 @@ public static class SchemaExtensions
         {
             options.Builder.IgnoreProps.Add(nameof(User.PasswordHash));
             options.Builder.IgnoreProps.Add(nameof(User.NormalizedDisplayName));
+            // Works like a password for becoming someone's friend. Only FriendMutations hands it out, to its owner.
+            options.Builder.IgnoreProps.Add(nameof(User.FriendCode));
             options.Builder.IgnoreProps.Add(nameof(RefreshToken.SecretHash));
             options.Builder.IgnoreProps.Add(nameof(RefreshToken.PreviousSecretHash));
             options.Schema.AuthorizationService = new DatabaseRoleAuthorization(new HttpContextAccessor());
@@ -92,6 +94,33 @@ public static class SchemaExtensions
             .AddField("leaderboard", "The 10 users with the most points for Daily Challenges, best first")
             .ResolveAsync<ILeaderboardService>((db, leaderboard) => leaderboard.GetTopUsers())
             .RequiresAnyRole(nameof(UserRole.User), nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
+        schema.AddEnum<RankingPeriod>(nameof(RankingPeriod), "Which Daily Challenges a ranking counts, by their date");
+        schema.AddType<RankingResult>(nameof(RankingResult), "A leaderboard for one period").AddAllFields();
+        schema.Query()
+            .AddField(
+                "ranking",
+                new { period = RankingPeriod.AllTime, friendsOnly = false, today = ArgumentHelper.Required<DateOnly>() },
+                "The leaderboard for a week, a month or all time, among everyone or among the signed-in user's friends")
+            .ResolveAsync<ILeaderboardService, CurrentUser>((db, args, leaderboard, currentUser) =>
+                leaderboard.GetRanking(args.period, args.friendsOnly, args.today.Value, currentUser.Id!.Value))
+            .RequiresAnyRole(nameof(UserRole.User), nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
+        schema.Query()
+            .AddField(
+                "answerSuggestions",
+                new { search = ArgumentHelper.Required<string>() },
+                "Names to offer while someone types an answer, best match first. Empty below 2 letters or numbers")
+            .ResolveAsync<IAnswerSuggestionService, CurrentUser>((db, args, suggestions, currentUser) =>
+                suggestions.GetSuggestions(args.search.Value ?? "", currentUser.Load() != null));
+        schema.AddType<AlbumDay>(nameof(AlbumDay), "One date in a user's album").AddAllFields();
+        schema.AddType<AlbumResult>(nameof(AlbumResult), "The Daily Challenges a user collected").AddAllFields();
+        schema.Query()
+            .AddField(
+                "myAlbum",
+                new { today = ArgumentHelper.Required<DateOnly>() },
+                "The signed-in user's Daily Challenges of the last 4 weeks, and how many they answered in a row")
+            .ResolveAsync<IAlbumService, CurrentUser>((db, args, album, currentUser) =>
+                album.GetAlbum(args.today.Value, currentUser.Id!.Value))
+            .RequiresAnyRole(nameof(UserRole.User), nameof(UserRole.Admin), nameof(UserRole.SuperAdmin));
         // EntityGraphQL resolves these two at the same time, but a DbContext can only run one query at a time. So each
         // gets its own.
         schema.Type<Question>()
@@ -115,6 +144,7 @@ public static class SchemaExtensions
         schema.AddMutationsFrom<AuthMutations>();
         schema.AddMutationsFrom<UserEventMutations>();
         schema.AddMutationsFrom<UserMutations>();
+        schema.AddMutationsFrom<FriendMutations>();
         schema.AddMutationsFrom<SubmissionMutations>();
         schema.AddMutationsFrom<HintMutations>();
         schema.AddMutationsFrom<QuestionMutations>();

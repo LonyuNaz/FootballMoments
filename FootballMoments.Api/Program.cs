@@ -11,6 +11,7 @@ using FootballMoments.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -76,10 +77,25 @@ builder.Services.AddScoped<ISubmissionService, SubmissionService>();
 builder.Services.AddScoped<IDailyChallengeService, DailyChallengeService>();
 builder.Services.AddScoped<IHintService, HintService>();
 builder.Services.AddScoped<ILeaderboardService, LeaderboardService>();
+builder.Services.AddScoped<IFriendService, FriendService>();
 builder.Services.AddScoped<IQuestionService, QuestionService>();
-builder.Services.AddSingleton(new BlobStorageOptions(
-    builder.Configuration["AzureBlobBaseUrl"], builder.Configuration["AzureBlobConnectionString"]));
-builder.Services.AddSingleton<IQuestionImageService, QuestionImageService>();
+builder.Services.AddScoped<IAnswerSuggestionService, AnswerSuggestionService>();
+builder.Services.AddScoped<IAlbumService, AlbumService>();
+// Development keeps question images in a folder next to the code, so it runs without Azure Blob Storage.
+var localImages = Path.GetFullPath(Path.Combine(
+    builder.Environment.ContentRootPath, builder.Configuration["QuestionImagesFolder"] ?? "question-images"));
+if (builder.Environment.IsDevelopment())
+{
+    Directory.CreateDirectory(localImages);
+    builder.Services.AddSingleton(new LocalImageOptions(localImages));
+    builder.Services.AddSingleton<IQuestionImageService, LocalQuestionImageService>();
+}
+else
+{
+    builder.Services.AddSingleton(new BlobStorageOptions(
+        builder.Configuration["AzureBlobBaseUrl"], builder.Configuration["AzureBlobConnectionString"]));
+    builder.Services.AddSingleton<IQuestionImageService, QuestionImageService>();
+}
 // Passes new events to live subscribers. In-memory, so it only reaches those connected to this API instance.
 builder.Services.AddSingleton<Broadcaster<UserEvent>>();
 builder.Services.AddAuthorization();
@@ -104,6 +120,16 @@ using (var scope = app.Services.CreateScope())
 
 if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
+
+if (app.Environment.IsDevelopment())
+{
+    // The browser loads the local question images from here. Outside development they come from Azure.
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(localImages),
+        RequestPath = LocalQuestionImageService.RequestPath,
+    });
+}
 
 app.UseWebSockets();
 app.UseAuthentication();

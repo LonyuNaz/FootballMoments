@@ -1,5 +1,3 @@
-using System.Text;
-using System.Text.RegularExpressions;
 using Azure;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
@@ -16,12 +14,9 @@ namespace FootballMoments.Services;
 /// <param name="ConnectionString">Secret. Not needed to only show images that are public.</param>
 public record BlobStorageOptions(string? BaseUrl, string? ConnectionString);
 
-public partial class QuestionImageService(BlobStorageOptions options, ILogger<QuestionImageService> logger) : IQuestionImageService
+/// <summary>Keeps question images in Azure Blob Storage. Development uses <see cref="LocalQuestionImageService"/> instead.</summary>
+public class QuestionImageService(BlobStorageOptions options, ILogger<QuestionImageService> logger) : IQuestionImageService
 {
-    private const int MaxMegabytes = 10;
-    private const int MaxNameLength = 100;
-    private static readonly string[] ImageExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
-
     public string? GetUrl(string? blobUri)
     {
         if (string.IsNullOrWhiteSpace(blobUri))
@@ -63,7 +58,7 @@ public partial class QuestionImageService(BlobStorageOptions options, ILogger<Qu
             var blobUris = new List<string>();
             await foreach (var blob in container.GetBlobsAsync(BlobTraits.None, BlobStates.None, folder, default))
             {
-                if (ImageExtensions.Contains(Path.GetExtension(blob.Name), StringComparer.OrdinalIgnoreCase))
+                if (QuestionImageRules.IsImageName(blob.Name))
                     blobUris.Add(blob.Name[folder.Length..]);
             }
 
@@ -78,27 +73,21 @@ public partial class QuestionImageService(BlobStorageOptions options, ILogger<Qu
 
     public async Task<UploadImageResult> Upload(string fileName, string contentBase64)
     {
-        // Every 4 characters hold 3 bytes.
-        var content = new byte[contentBase64.Length / 4 * 3];
-        if (!Convert.TryFromBase64String(contentBase64, content, out var length))
-            return new UploadImageResult(null, "The image could not be read.");
-        if (length > MaxMegabytes * 1024 * 1024)
-            return new UploadImageResult(null, $"An image can be at most {MaxMegabytes} MB.");
-        // The contents decide, because a file can have any name.
-        if (GetImageType(content.AsSpan(0, length)) is not var (extension, contentType))
-            return new UploadImageResult(null, "Only JPEG, PNG, GIF and WebP images can be uploaded.");
+        var (image, error) = QuestionImageRules.Read(fileName, contentBase64);
+        if (image is null)
+            return new UploadImageResult(null, error);
 
-        var blobUri = ToBlobName(fileName) + extension;
+        var blobUri = image.Name;
         try
         {
             if (OpenStorage() is not var (container, folder))
                 return new UploadImageResult(null, "The image storage isn't set up for uploading.");
 
             await container.GetBlobClient(folder + blobUri).UploadAsync(
-                new BinaryData(content.AsMemory(0, length)),
+                new BinaryData(image.Content),
                 new BlobUploadOptions
                 {
-                    HttpHeaders = new BlobHttpHeaders { ContentType = contentType },
+                    HttpHeaders = new BlobHttpHeaders { ContentType = image.ContentType },
                     // Only if there is no blob with this name yet.
                     Conditions = new BlobRequestConditions { IfNoneMatch = ETag.All },
                 });
@@ -143,34 +132,6 @@ public partial class QuestionImageService(BlobStorageOptions options, ILogger<Qu
     private static bool IsStorageProblem(Exception e) =>
         // Azure throws an AggregateException when it gives up after several tries.
         e is RequestFailedException or AggregateException or FormatException or ArgumentException or InvalidOperationException;
-
-    /// <summary>Recognizes an image by its first bytes. SVG is left out, because it can contain scripts.</summary>
-    private static (string Extension, string ContentType)? GetImageType(ReadOnlySpan<byte> content)
-    {
-        if (content.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF]))
-            return (".jpg", "image/jpeg");
-        if (content.StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]))
-            return (".png", "image/png");
-        if (content.StartsWith("GIF87a"u8) || content.StartsWith("GIF89a"u8))
-            return (".gif", "image/gif");
-        if (content.Length >= 12 && content.StartsWith("RIFF"u8) && content[8..12].SequenceEqual("WEBP"u8))
-            return (".webp", "image/webp");
-        return null;
-    }
-
-    /// <summary>The file name without its extension, and with dashes instead of anything that is special in a URL.</summary>
-    private static string ToBlobName(string fileName)
-    {
-        // macOS sends an accented letter as two characters.
-        var name = Path.GetFileNameWithoutExtension(fileName).Normalize(NormalizationForm.FormC);
-        name = SpecialCharacters().Replace(name, "-").Trim('-');
-        if (name.Length > MaxNameLength)
-            name = name[..MaxNameLength];
-        return name == "" ? "image" : name;
-    }
-
-    [GeneratedRegex(@"[^\p{L}\p{Nd}_]+")]
-    private static partial Regex SpecialCharacters();
 
     /// <summary>Adds a signature that only allows reading this image, so the connection string stays on the server.</summary>
     private static string Sign(Uri url, string connectionString)

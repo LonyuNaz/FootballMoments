@@ -19,6 +19,10 @@ The script needs Bash, so on Windows use WSL or run the two parts [separately](#
 | Frontend | <http://localhost:5173>         |
 | API      | <http://localhost:5276/graphql> |
 
+Development needs nothing from Azure: the database is a SQLite file, the question images come from a folder
+(see [Question images](#question-images)) and the key vault is switched off, because `KeyVaultUri` is empty in
+`appsettings.Development.json`. The fonts are part of the frontend, so the app also works without internet.
+
 In development, the database is a SQLite file, `FootballMoments.Api/footballmoments.db`. **In development it is
 deleted and created again every time the API starts**, with only the superadmin and the sample questions. Accounts,
 submissions, events and anything you added yourself are lost, and everyone has to sign in again.
@@ -53,8 +57,8 @@ approved them on the Verify questions page, where they can also get a date. Deny
 keeps its images in the blob storage. In development they are gone after the next
 start, so add questions you want to keep to `FootballMoments.Api/Seeding/DailyChallengeSeeder.cs`, with `IsVerified = true`.
 
-The Random question page gives signed-in users a random verified question on every visit, except
-the ones they have already answered and the challenges of today and later.
+The Random question page, which the app calls Practice, gives signed-in users a random verified question on every
+visit, except the ones they have already answered and the challenges of today and later.
 
 A question is a group of sub-questions. Each date can have one question, and each question can be used for one
 date. A sub-question can have several answers, and any of them is correct. The main one is shown after an
@@ -63,37 +67,70 @@ incorrect answer.
 A signed-in user's score is `Reward` × correct sub-questions ÷ all sub-questions, rounded, minus the `Penalty` of
 each hint they used, and never below 0.
 
-The Leaderboard page shows signed-in users the 10 highest totals in `UserTotalScores`. A score is only added to the total
-when today's question is answered on the Daily Challenge page, not on the Random question page.
+A score is only added to a user's total, in `UserTotalScores`, when today's question is answered on the Daily
+Challenge page, not on the Practice page. `SubmissionScores.CountsForTotal` records that for each score.
+
+The Leaderboard page has three boards: this week (Monday to Sunday), this month and all time. Each shows the 10
+highest scores, and the user's own place below them if it isn't one of those. All time comes from `UserTotalScores`.
+A week and a month add up the scores that counted for the total, by the date of their challenge, so a challenge that
+is answered later as practice is left out. Scores from before `CountsForTotal` existed are only on the all-time board.
+
+Every board can also be limited to friends. A user gets an invite link on the Leaderboard page, such as
+`/friends/K7M2XQ9PWD`. Whoever opens it while signed in becomes their friend and the other way around; a visitor
+without an account is asked to sign in or create one first, and becomes a friend right after. Either of them can end
+it. The code is in `Users.FriendCode` and never leaves the API except to its owner. `Friendships` has two rows for
+every pair of friends, one in each direction, and a user can have 50 friends at most.
+
+After a Daily Challenge, Share result sends a text without spoilers: the date, a square for each sub-question, the
+score, the number of hints and the row of stickers. The page shows that text before it is sent.
+
+Every Daily Challenge a signed-in user has answered shows as a sticker on the Album page, with the number of
+challenges they answered in a row. Today's challenge doesn't break that row while it is still open, and neither does a
+day without a challenge. Submissions have no date, so a challenge that is answered later, on the Practice page, counts
+as collected too.
 
 Answers may only contain letters, numbers, spaces and dashes. When answers are compared, capitals, accents,
 spaces and dashes don't matter: `muller` matches `Müller`, and `31` matches `3-1`.
 
+A small typo is forgiven: one in answers from 5 letters, two from 10, and none in answers with a number. What someone
+typed is never taken as a typo when it is exactly another name in `FootballMoments/Data/known-names.txt`, so `Iceland`
+is not accepted for `Ireland`. While a player types, the app offers names from that file and from the answers of the
+questions they can already play. Add teams, clubs and players to the file to make those suggestions richer; use the
+spelling that your questions accept.
+
 ### Question images
 
-A question can have one image, stored in Azure Blob Storage. Admins and superadmins upload images with the
-button at the top of the New question page, and then select them for a question or a hint. An upload never replaces an
-image with the same name.
+A question can have one image. Admins and superadmins upload images with the button at the top of the New question
+page, and then select them for a question or a hint. An upload never replaces an image with the same name.
 
-`QuestionImages.BlobUri` is the path of the image below the base URL, such as `final.jpg`. The base URL has to include
-the container, which must already exist. Set these once per machine, then restart the app:
+They can also draw the image there, with "Draw the pitch instead": click the pitch to place the players of each
+team, drag them into position, pick the scorer and aim the shot. Saving stores two images of 1200 by 720 pixels, one
+with hidden shirts and one with the shirt colours, selects the first for the question and adds a hint that shows the
+second. The drawing is kept in the browser until the next one is started. Players can read the name of an image in
+its address, so the drawing gets a name that says nothing, such as `moment-k7m2xq.png`; give uploaded images such a
+name too.
 
-```bash
-dotnet user-secrets --project FootballMoments.Api set 'AzureBlobBaseUrl' 'https://myaccount.blob.core.windows.net/questions'
-dotnet user-secrets --project FootballMoments.Api set 'AzureBlobConnectionString' 'your-connection-string'
-```
+In development, the images are files in `FootballMoments.Api/question-images`. The API serves that folder itself, at
+`/question-images`, and uploads are written to it. `QuestionImages.BlobUri` is the path of the file in the folder,
+such as `final.jpg`. Set `QuestionImagesFolder` to use another folder. The two images that are in it, `giovanni.png`
+and `giovanni_shirts.png`, are drawn stand-ins for the sample question: put the real ones in their place.
+
+Outside development, the images are in Azure Blob Storage. `QuestionImages.BlobUri` is then the path of the image
+below the base URL, such as `final.jpg`. The base URL has to include the container, which must already exist. Set
+`AzureBlobBaseUrl` and `AzureBlobConnectionString` as described under [Secrets](#secrets).
 
 The connection string gives full access to the
 storage account, so never put it in the frontend or in `appsettings.json`. The API uses it to list and
 upload images, and to create a link that can only read one image, for an hour, and the browser loads the image from Azure with it.
 
-To give the sample questions an image, add `Image = new QuestionImage { BlobUri = "final.jpg" }` to
-`SampleQuestion()` in `FootballMoments.Api/Seeding/DailyChallengeSeeder.cs`.
+To give the sample questions another image, put it in the folder and change
+`Image = new QuestionImage { BlobUri = "giovanni.png" }` in `SampleQuestion()` in
+`FootballMoments.Api/Seeding/DailyChallengeSeeder.cs`.
 
 The answer to a hint can have an image too: set `BlobUri` on its `HintAnswer`. Once the hint is used, that image
 replaces the question's. Only one hint per question can have an image; if several do, those hints can't be used.
 
-Without the settings, or if the image can't be loaded, the page shows the question without it.
+If the file or the settings are missing, or the image can't be loaded, the page shows the question without it.
 
 ### Changing the database
 
@@ -145,8 +182,9 @@ identity needs the **Key Vault Secrets User** role on the vault. If the vault ca
 Secrets are read once, so restart the API after changing one.
 
 Values from the vault replace those from other sources. Without `KeyVaultUri`, the API reads the same settings from
-environment variables, such as `ConnectionStrings__AzureSql`. The vault also works in development, but the database is
-always SQLite there.
+environment variables, such as `ConnectionStrings__AzureSql`. Development doesn't use the vault: set `KeyVaultUri`
+there yourself, such as in an environment variable, to load its secrets anyway. The database and the question images
+stay local.
 
 ### Database
 

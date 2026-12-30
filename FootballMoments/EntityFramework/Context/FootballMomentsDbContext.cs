@@ -13,6 +13,7 @@ public abstract class FootballMomentsDbContext(DbContextOptions options) : DbCon
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<UserTotalScore> UserTotalScores => Set<UserTotalScore>();
+    public DbSet<Friendship> Friendships => Set<Friendship>();
     public DbSet<UserEvent> UserEvents => Set<UserEvent>();
     public DbSet<Question> Questions => Set<Question>();
     public DbSet<QuestionImage> QuestionImages => Set<QuestionImage>();
@@ -38,6 +39,15 @@ public abstract class FootballMomentsDbContext(DbContextOptions options) : DbCon
             user.Property(u => u.DisplayName).HasMaxLength(50);
             user.HasIndex(u => u.NormalizedDisplayName).IsUnique();
             user.Property(u => u.Role).HasConversion<string>().HasMaxLength(20).HasDefaultValue(UserRole.User);
+            user.Property(u => u.FriendCode).HasMaxLength(12);
+            user.HasIndex(u => u.FriendCode).IsUnique();
+        });
+
+        modelBuilder.Entity<Friendship>(friendship =>
+        {
+            friendship.HasOne(f => f.User).WithMany().HasForeignKey(f => f.UserId);
+            friendship.HasOne(f => f.Friend).WithMany().HasForeignKey(f => f.FriendId);
+            friendship.HasIndex(f => new { f.UserId, f.FriendId }).IsUnique();
         });
 
         modelBuilder.Entity<RefreshToken>(refreshToken =>

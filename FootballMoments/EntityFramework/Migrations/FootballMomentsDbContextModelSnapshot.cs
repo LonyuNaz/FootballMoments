@@ -63,6 +63,28 @@ namespace FootballMoments.EntityFramework.Migrations
                     b.ToTable("DailyChallenges");
                 });
 
+            modelBuilder.Entity("FootballMoments.EntityFramework.Models.Friendship", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("FriendId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FriendId");
+
+                    b.HasIndex("UserId", "FriendId")
+                        .IsUnique();
+
+                    b.ToTable("Friendships");
+                });
+
             modelBuilder.Entity("FootballMoments.EntityFramework.Models.Hint", b =>
                 {
                     b.Property<Guid>("Id")
@@ -230,6 +252,9 @@ namespace FootballMoments.EntityFramework.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("CountsForTotal")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Score")
                         .HasColumnType("INTEGER");
 
@@ -290,6 +315,10 @@ namespace FootballMoments.EntityFramework.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("FriendCode")
+                        .HasMaxLength(12)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("NormalizedDisplayName")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -308,6 +337,9 @@ namespace FootballMoments.EntityFramework.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("FriendCode")
                         .IsUnique();
 
                     b.HasIndex("NormalizedDisplayName")
@@ -407,6 +439,25 @@ namespace FootballMoments.EntityFramework.Migrations
                         .IsRequired();
 
                     b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("FootballMoments.EntityFramework.Models.Friendship", b =>
+                {
+                    b.HasOne("FootballMoments.EntityFramework.Models.User", "Friend")
+                        .WithMany()
+                        .HasForeignKey("FriendId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FootballMoments.EntityFramework.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Friend");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("FootballMoments.EntityFramework.Models.Hint", b =>

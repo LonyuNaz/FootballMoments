@@ -25,6 +25,11 @@ public class User
 
     public UserRole Role { get; set; }
 
+    /// <summary>
+    /// The code in this user's invite link. Whoever opens the link becomes their friend. Null until they ask for it.
+    /// </summary>
+    public string? FriendCode { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     /// <summary>Drops capitals, spaces and invisible characters, and replaces variants such as "ａ" with "a".</summary>

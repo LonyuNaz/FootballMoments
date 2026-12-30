@@ -1,33 +1,61 @@
-import { NavLink, Outlet } from 'react-router-dom'
-import { EVENT_VIEWERS, QUESTION_CREATORS, QUESTION_VERIFIERS, USER_MANAGERS } from '../auth/roles'
+import { useEffect } from 'react'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useAlbum } from '../album/album'
+import { AlbumProvider } from '../album/AlbumProvider'
+import { pendingInvite } from '../api/friends'
 import { useSession } from '../auth/session'
+import { AlbumIcon, FlameIcon, HelpIcon, LeaderboardIcon, PracticeIcon, SignInIcon, TodayIcon } from '../components/icons'
 
+/** The header and the tabs around every page. */
 export function Layout() {
-  const { session, setSession } = useSession()
-  const user = session?.user
+  const { session } = useSession()
+  const navigate = useNavigate()
+
+  // An invite link that was opened before signing in is accepted as soon as the visitor has an account.
+  useEffect(() => {
+    const code = session && pendingInvite.read()
+    if (!code) return
+    pendingInvite.clear()
+    navigate(`/friends/${code}`, { replace: true })
+  }, [session, navigate])
 
   return (
-    <div className="shell">
-      <header>
-        <nav>
-          <NavLink to="/">Home</NavLink>
-          <NavLink to="/daily-challenge">Daily Challenge</NavLink>
-          {user && <NavLink to="/random-question">Random question</NavLink>}
-          {user && <NavLink to="/leaderboard">Leaderboard</NavLink>}
-          {user && EVENT_VIEWERS.includes(user.role) && <NavLink to="/events">Events</NavLink>}
-          {user && QUESTION_CREATORS.includes(user.role) && <NavLink to="/questions/new">New question</NavLink>}
-          {user && QUESTION_VERIFIERS.includes(user.role) && <NavLink to="/questions/verify">Verify questions</NavLink>}
-          {user && USER_MANAGERS.includes(user.role) && <NavLink to="/users">Users</NavLink>}
-          {!user && <NavLink to="/sign-in">Sign in</NavLink>}
+    <AlbumProvider>
+      <div className="shell">
+        <TopBar />
+        <Outlet />
+        <nav className="tabs" aria-label="Main">
+          <NavLink to="/daily-challenge"><TodayIcon />Today</NavLink>
+          {session ? (
+            <>
+              <NavLink to="/random-question"><PracticeIcon />Practice</NavLink>
+              <NavLink to="/leaderboard"><LeaderboardIcon />Leaderboard</NavLink>
+              <NavLink to="/album"><AlbumIcon />Album</NavLink>
+            </>
+          ) : (
+            <>
+              <NavLink to="/" end><HelpIcon />How to play</NavLink>
+              <NavLink to="/sign-in"><SignInIcon />Sign in</NavLink>
+            </>
+          )}
         </nav>
-        {user && (
-          <div className="account">
-            <span>{user.displayName}</span>
-            <button onClick={() => setSession(null)}>Sign out</button>
-          </div>
-        )}
-      </header>
-      <Outlet />
-    </div>
+      </div>
+    </AlbumProvider>
+  )
+}
+
+function TopBar() {
+  const { session } = useSession()
+  const { album } = useAlbum()
+
+  return (
+    <header className="topbar">
+      <Link className="wordmark" to="/">Football Moments<span>&prime;</span></Link>
+      {session && album && (
+        <Link className="chip" to="/album" aria-label={`${album.streak} in a row. Open your album`}>
+          <FlameIcon />{album.streak}
+        </Link>
+      )}
+    </header>
   )
 }

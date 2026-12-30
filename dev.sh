@@ -11,8 +11,12 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 dotnet run --no-build --project FootballMoments.Api &
+api=$!
 # Not "npm run dev", which leaves Vite running when it is stopped.
 (cd FootballMoments.Presentation && exec node_modules/.bin/vite) &
+frontend=$!
 
-# If either one stops, stop the other too.
-wait -n
+# If either one stops, stop the other too. Not "wait -n": the Bash that comes with macOS doesn't have it.
+while kill -0 "$api" 2>/dev/null && kill -0 "$frontend" 2>/dev/null; do
+  sleep 1
+done
