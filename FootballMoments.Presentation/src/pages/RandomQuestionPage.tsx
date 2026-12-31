@@ -40,7 +40,7 @@ function RandomQuestion({ previousId }: { previousId: RefObject<string | null> }
   const another = () => navigate('/random-question', { replace: true })
 
   return (
-    <main className="page">
+    <main className="page play-page">
       <h1 className="sr-only">Random question</h1>
       {question === undefined && !error && <p className="notice">Loading…</p>}
       {question === null && <p className="notice">There are no questions left for you to play. Come back later!</p>}

@@ -6,8 +6,6 @@ type Props = {
   value: string
   onChange: (text: string) => void
   disabled?: boolean
-  /** Puts the cursor here, such as after moving to the next question. */
-  autoFocus?: boolean
   token?: string
 }
 
@@ -20,7 +18,7 @@ const countLetters = (text: string) => text.replace(/[^\p{L}\p{N}]/gu, '').lengt
  * Where a player types an answer. From 2 letters on it offers names that contain them, so that nobody loses points
  * on spelling. Any other text can still be typed.
  */
-export function AnswerInput({ id, value, onChange, disabled, autoFocus, token }: Props) {
+export function AnswerInput({ id, value, onChange, disabled, token }: Props) {
   const [names, setNames] = useState<string[]>([])
   const [open, setOpen] = useState(false)
   // -1 while no name is picked with the arrow keys, so that Enter moves on with what was typed.
@@ -97,7 +95,6 @@ export function AnswerInput({ id, value, onChange, disabled, autoFocus, token }:
         maxLength={500}
         required
         disabled={disabled}
-        autoFocus={autoFocus}
         value={value}
         onChange={(e) => onType(e.target.value)}
         onKeyDown={onKeyDown}

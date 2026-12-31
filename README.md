@@ -107,7 +107,8 @@ A question can have one image. Admins and superadmins upload images with the but
 page, and then select them for a question or a hint. An upload never replaces an image with the same name.
 
 They can also draw the image there, with "Draw the pitch instead": click the pitch to place the players of each
-team, drag them into position, pick the scorer and aim the shot. Saving stores two images of 1200 by 720 pixels, one
+team, drag them into position, pick the scorer and aim the shot. Each team has a shirt and an outline colour, and a
+selected player can get their own, such as a goalkeeper; the image with hidden shirts shows none of these. Saving stores two images of 1200 by 720 pixels, one
 with hidden shirts and one with the shirt colours, selects the first for the question and adds a hint that shows the
 second. The drawing is kept in the browser until the next one is started. Players can read the name of an image in
 its address, so the drawing gets a name that says nothing, such as `moment-k7m2xq.png`; give uploaded images such a

@@ -8,11 +8,18 @@ export const HEIGHT = 234
 export const IMAGE_WIDTH = 1200
 export const IMAGE_HEIGHT = 720
 export const PLAYER_RADIUS = 7.5
+const BALL_RADIUS = 5.6
 export const MAX_PLAYERS_PER_TEAM = 11
 
 export type Team = 'attack' | 'defence'
 export type Point = { x: number; y: number }
-export type Player = Point & { id: number; team: Team }
+export type Player = Point & {
+  id: number
+  team: Team
+  /** Replace the team's colours for this one player, such as a goalkeeper. */
+  colour?: string
+  outline?: string
+}
 
 export type Moment = {
   players: Player[]
@@ -23,7 +30,7 @@ export type Moment = {
   /** From -1 to 1: how far the shot bends to one side. */
   curl: number
   /** What the image with the shirt colours shows, and what its hint is called. */
-  shirts: Record<Team, { colour: string; name: string }>
+  shirts: Record<Team, { colour: string; outline: string; name: string }>
 }
 
 const INK = '#1F1A17'
@@ -37,9 +44,18 @@ export function emptyMoment(): Moment {
     scorerId: null,
     target: { x: 195, y: 15 },
     curl: 0,
-    shirts: { attack: { colour: '#FF7F1F', name: 'Orange' }, defence: { colour: '#8ACBF5', name: 'Blue' } },
+    shirts: {
+      attack: { colour: '#FF7F1F', outline: INK, name: 'Orange' },
+      defence: { colour: '#8ACBF5', outline: INK, name: 'Blue' },
+    },
   }
 }
+
+/** What a player looks like with the shirt colours: their own colours if they have any, otherwise the team's. */
+export const coloursOf = ({ shirts }: Moment, player: Player) => ({
+  colour: player.colour ?? shirts[player.team].colour,
+  outline: player.outline ?? shirts[player.team].outline,
+})
 
 export const scorerOf = (moment: Moment) => moment.players.find((p) => p.id === moment.scorerId) ?? null
 
@@ -50,11 +66,12 @@ export function ballOf(moment: Moment): Point | null {
   const dx = moment.target.x - scorer.x
   const dy = moment.target.y - scorer.y
   const length = Math.hypot(dx, dy) || 1
-  return { x: scorer.x + (dx / length) * 11.3, y: scorer.y + (dy / length) * 11.3 }
+  const distance = PLAYER_RADIUS + BALL_RADIUS + 1
+  return { x: scorer.x + (dx / length) * distance, y: scorer.y + (dy / length) * distance }
 }
 
 type DrawOptions = {
-  /** Fills the discs with the shirt colours instead of white and dark. */
+  /** Draws the players in their colours, instead of white and dark with the same outline for everyone. */
   shirts: boolean
   /** Marks this player, while drawing. Leave it out for the image itself. */
   selectedId?: number | null
@@ -130,12 +147,13 @@ export function drawMoment(ctx: CanvasRenderingContext2D, moment: Moment, { shir
   // Defenders first, so that the attackers stay visible where they overlap.
   for (const team of ['defence', 'attack'] as const) {
     for (const player of moment.players.filter((p) => p.team === team)) {
-      disc(ctx, player, PLAYER_RADIUS, shirts ? moment.shirts[team].colour : HIDDEN[team], INK, 2.4)
+      const { colour, outline } = shirts ? coloursOf(moment, player) : { colour: HIDDEN[team], outline: INK }
+      disc(ctx, player, PLAYER_RADIUS, colour, outline, 2.4)
     }
   }
   const scorer = scorerOf(moment)
   if (scorer) ring(ctx, scorer, PLAYER_RADIUS + 5.5, SHOT, 2.5)
-  if (ball) disc(ctx, ball, 4.2, '#FFFFFF', INK, 1.6)
+  if (ball) football(ctx, ball, BALL_RADIUS)
 
   const selected = moment.players.find((p) => p.id === selectedId)
   if (selected) {
@@ -155,6 +173,45 @@ function disc(ctx: CanvasRenderingContext2D, at: Point, radius: number, fill: st
     ctx.lineWidth = width
     ctx.stroke()
   }
+}
+
+/** A white ball with a black hexagon in the middle, seams from its corners and six more hexagons cut off by the edge. */
+function football(ctx: CanvasRenderingContext2D, at: Point, radius: number) {
+  const size = radius * 0.36
+  const corners = [0, 1, 2, 3, 4, 5].map((i) => ((i * 60 - 90) * Math.PI) / 180)
+  const from = (centre: Point, angle: number, length: number): Point => ({
+    x: centre.x + Math.cos(angle) * length,
+    y: centre.y + Math.sin(angle) * length,
+  })
+
+  disc(ctx, at, radius, '#FFFFFF')
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(at.x, at.y, radius, 0, Math.PI * 2)
+  ctx.clip()
+
+  ctx.fillStyle = INK
+  for (const centre of [at, ...corners.map((angle) => from(at, angle, radius * 1.13))]) {
+    ctx.beginPath()
+    for (const angle of corners) {
+      const corner = from(centre, angle, size)
+      ctx.lineTo(corner.x, corner.y)
+    }
+    ctx.fill()
+  }
+
+  ctx.strokeStyle = INK
+  ctx.lineWidth = radius * 0.09
+  ctx.beginPath()
+  for (const angle of corners) {
+    const start = from(at, angle, size)
+    const end = from(at, angle, radius)
+    ctx.moveTo(start.x, start.y)
+    ctx.lineTo(end.x, end.y)
+  }
+  ctx.stroke()
+  ctx.restore()
+  ring(ctx, at, radius, INK, 0.8)
 }
 
 function ring(ctx: CanvasRenderingContext2D, at: Point, radius: number, stroke: string, width: number) {
@@ -182,17 +239,37 @@ export function toPng(moment: Moment, shirts: boolean) {
 export function readMoment(json: string | null): Moment | null {
   try {
     const value = JSON.parse(json ?? 'null') as Moment | null
+    const isOptionalText = (text: unknown) => text === undefined || typeof text === 'string'
     const isPoint = (p: Point) => Number.isFinite(p.x) && Number.isFinite(p.y)
     const valid =
       value !== null &&
       Array.isArray(value.players) &&
-      value.players.every((p) => isPoint(p) && Number.isInteger(p.id) && (p.team === 'attack' || p.team === 'defence')) &&
+      value.players.every(
+        (p) =>
+          isPoint(p) &&
+          Number.isInteger(p.id) &&
+          (p.team === 'attack' || p.team === 'defence') &&
+          isOptionalText(p.colour) &&
+          isOptionalText(p.outline),
+      ) &&
       isPoint(value.target) &&
       Number.isFinite(value.curl) &&
       (['attack', 'defence'] as const).every(
-        (team) => typeof value.shirts[team].colour === 'string' && typeof value.shirts[team].name === 'string',
+        (team) =>
+          typeof value.shirts[team].colour === 'string' &&
+          isOptionalText(value.shirts[team].outline) &&
+          typeof value.shirts[team].name === 'string',
       )
-    return valid ? value : null
+    if (!valid) return null
+    // Drawings from before outlines had a colour don't have one.
+    const { attack, defence } = value.shirts
+    return {
+      ...value,
+      shirts: {
+        attack: { ...attack, outline: attack.outline ?? INK },
+        defence: { ...defence, outline: defence.outline ?? INK },
+      },
+    }
   } catch {
     return null
   }

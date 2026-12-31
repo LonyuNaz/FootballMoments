@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { trackEvent } from '../api/events'
 import { uploadQuestionImage } from '../api/images'
 import {
+  coloursOf,
   emptyMoment,
   drawMoment,
   HEIGHT,
@@ -14,6 +15,7 @@ import {
   toPng,
   WIDTH,
   type Moment,
+  type Player,
   type Point,
   type Team,
 } from '../pitch/moment'
@@ -210,6 +212,17 @@ export function PitchEditor({ token, onSaved }: Props) {
   const changeShirt = (t: Team, changes: Partial<Moment['shirts'][Team]>) =>
     setMoment({ ...moment, shirts: { ...moment.shirts, [t]: { ...moment.shirts[t], ...changes } } })
 
+  const withSelected = (changes: Pick<Player, 'colour' | 'outline'>): Moment => ({
+    ...moment,
+    players: moment.players.map((p) => (p.id === selected?.id ? { ...p, ...changes } : p)),
+  })
+
+  /** A new colour can only be seen with the shirt colours on. */
+  function changeColour(apply: () => void) {
+    apply()
+    setShowShirts(true)
+  }
+
   return (
     <fieldset className="pitch-editor" disabled={pending}>
       <legend>Draw the pitch</legend>
@@ -261,6 +274,38 @@ export function PitchEditor({ token, onSaved }: Props) {
           Start over
         </button>
       </div>
+      <div className="player-colours">
+        <label>
+          Shirt of the selected player
+          <input
+            type="color"
+            disabled={!selected}
+            value={selected ? coloursOf(moment, selected).colour : '#ffffff'}
+            onChange={(e) => changeColour(() => setMoment(withSelected({ colour: e.target.value })))}
+          />
+        </label>
+        <label>
+          Outline of the selected player
+          <input
+            type="color"
+            disabled={!selected}
+            value={selected ? coloursOf(moment, selected).outline : '#ffffff'}
+            onChange={(e) => changeColour(() => setMoment(withSelected({ outline: e.target.value })))}
+          />
+        </label>
+        <button
+          type="button"
+          className="secondary"
+          disabled={!selected?.colour && !selected?.outline}
+          onClick={() => change(withSelected({ colour: undefined, outline: undefined }))}
+        >
+          Use team colours
+        </button>
+      </div>
+      <p className="note">
+        Give a goalkeeper their own colours here. They only show in the image with the shirt colours, not in the one with
+        hidden shirts.
+      </p>
       <label>
         Bend of the shot
         <input
@@ -281,10 +326,19 @@ export function PitchEditor({ token, onSaved }: Props) {
               <input
                 type="color"
                 value={moment.shirts[t.team].colour}
-                onChange={(e) => changeShirt(t.team, { colour: e.target.value })}
+                onChange={(e) => changeColour(() => changeShirt(t.team, { colour: e.target.value }))}
               />
             </label>
             <label>
+              Outline
+              <input
+                type="color"
+                aria-label={`Outline of the ${t.label.toLowerCase()}`}
+                value={moment.shirts[t.team].outline}
+                onChange={(e) => changeColour(() => changeShirt(t.team, { outline: e.target.value }))}
+              />
+            </label>
+            <label className="shirt-name">
               Name of the shirt colour
               <input
                 maxLength={30}
