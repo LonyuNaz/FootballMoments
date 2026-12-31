@@ -162,56 +162,6 @@ npm install
 npm run dev
 ```
 
-## Production
-
-Whenever `ASPNETCORE_ENVIRONMENT` isn't `Development`, the API uses Azure SQL.
-
-### Secrets
-
-Set `KeyVaultUri` (for example as an environment variable) to load all secrets from an Azure key vault when the API starts:
-`https://my-vault.vault.azure.net/`. The names of secrets can't contain a colon, so use two dashes instead:
-
-| Secret in the key vault       | Needed                                                    |
-| ----------------------------- | --------------------------------------------------------- |
-| `ConnectionStrings--AzureSql` | Yes                                                       |
-| `Jwt--Key`                    | Yes, at least 32 random characters                        |
-| `SuperAdmin--Email`           | To have a superadmin                                      |
-| `SuperAdmin--Password`        | To have a superadmin                                      |
-| `SuperAdmin--DisplayName`     | No, the default is "Superadmin"                           |
-| `AzureBlobConnectionString`   | For images                                                |
-| `AzureBlobBaseUrl`            | For images. Not secret, so a normal setting works as well |
-
-The API signs in to the vault with its managed identity in Azure, or with your `az login` on your own machine. That
-identity needs the **Key Vault Secrets User** role on the vault. If the vault can't be reached, the API doesn't start.
-Secrets are read once, so restart the API after changing one.
-
-Values from the vault replace those from other sources. Without `KeyVaultUri`, the API reads the same settings from
-environment variables, such as `ConnectionStrings__AzureSql`. Development doesn't use the vault: set `KeyVaultUri`
-there yourself, such as in an environment variable, to load its secrets anyway. The database and the question images
-stay local.
-
-### Database
-
-The API doesn't create or change the tables in Azure SQL. Do that before the first start, and again whenever there are
-new migrations:
-
-```bash
-dotnet ef database update --project FootballMoments --startup-project FootballMoments.Api \
-  --context AzureSqlDbContext --connection 'your-connection-string'
-```
-
-### Names to suggest
-
-The text files with names are not part of the published API. Load them into Azure SQL from your own machine, after
-creating the tables and again whenever the files change:
-
-```bash
-dotnet run --project FootballMoments.Api -- import-names 'your-connection-string'
-```
-
-This replaces all rows in `KnownNames`. The API keeps the names in memory for an hour, so restart it to use new ones
-right away. Until the first import, players are only offered answers of questions they can already play.
-
 ## Projects
 
 - `FootballMoments.Presentation`: React frontend
