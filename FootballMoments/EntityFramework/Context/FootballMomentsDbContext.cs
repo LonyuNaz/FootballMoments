@@ -26,6 +26,7 @@ public abstract class FootballMomentsDbContext(DbContextOptions options) : DbCon
     public DbSet<HintAnswer> HintAnswers => Set<HintAnswer>();
     public DbSet<UserHintSubmission> UserHintSubmissions => Set<UserHintSubmission>();
     public DbSet<DailyChallenge> DailyChallenges => Set<DailyChallenge>();
+    public DbSet<KnownName> KnownNames => Set<KnownName>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
         configurationBuilder.Properties<DateTime>().HaveConversion<UtcConverter>();
@@ -101,6 +102,8 @@ public abstract class FootballMomentsDbContext(DbContextOptions options) : DbCon
         modelBuilder.Entity<UserHintSubmission>().HasIndex(u => new { u.UserId, u.HintId }).IsUnique();
 
         modelBuilder.Entity<DailyChallenge>().HasIndex(c => c.ChallengeDate).IsUnique();
+
+        modelBuilder.Entity<KnownName>().Property(n => n.Name).HasMaxLength(200);
     }
 
     // SQLite drops the DateTime kind; without it, clients would read these UTC values as local time.

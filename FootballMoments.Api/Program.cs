@@ -16,6 +16,10 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Fills a database from a developer's machine instead of starting the API, so it needs none of the settings below.
+if (args.FirstOrDefault() == KnownNameImporter.Command)
+    return await KnownNameImporter.RunCommandAsync(args, builder.Environment.ContentRootPath);
+
 // First, because the settings below can come from it. Its values replace those from other sources.
 if (builder.Configuration["KeyVaultUri"] is { Length: > 0 } keyVaultUri)
     builder.Configuration.AddAzureKeyVault(new Uri(keyVaultUri), new DefaultAzureCredential());
@@ -79,6 +83,8 @@ builder.Services.AddScoped<IHintService, HintService>();
 builder.Services.AddScoped<ILeaderboardService, LeaderboardService>();
 builder.Services.AddScoped<IFriendService, FriendService>();
 builder.Services.AddScoped<IQuestionService, QuestionService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IKnownNameService, KnownNameService>();
 builder.Services.AddScoped<IAnswerSuggestionService, AnswerSuggestionService>();
 builder.Services.AddScoped<IAlbumService, AlbumService>();
 // Development keeps question images in a folder next to the code, so it runs without Azure Blob Storage.
@@ -114,6 +120,10 @@ using (var scope = app.Services.CreateScope())
         db.Database.EnsureDeleted();
         db.Database.Migrate();
         await DailyChallengeSeeder.SeedAsync(db);
+        // Its own context, because the other one would log an insert for each of the many names.
+        await using var quietDb = new SqliteDbContext(new DbContextOptionsBuilder<SqliteDbContext>()
+            .UseSqlite(builder.Configuration.GetConnectionString("Sqlite")).Options);
+        await KnownNameImporter.ImportAsync(quietDb, app.Environment.ContentRootPath);
     }
     await seeder.SeedSuperAdminAsync();
 }
@@ -151,3 +161,4 @@ app.UseWhen(
 app.MapControllers();
 
 app.Run();
+return 0;

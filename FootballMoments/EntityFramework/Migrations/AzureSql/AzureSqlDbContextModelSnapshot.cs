@@ -137,6 +137,22 @@ namespace FootballMoments.EntityFramework.Migrations.AzureSql
                     b.ToTable("HintAnswers");
                 });
 
+            modelBuilder.Entity("FootballMoments.EntityFramework.Models.KnownName", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("KnownNames");
+                });
+
             modelBuilder.Entity("FootballMoments.EntityFramework.Models.Question", b =>
                 {
                     b.Property<Guid>("Id")

@@ -29,7 +29,8 @@ public static class AnswerText
     /// The answer that the typed text counts as, or null. An exact match after normalizing always counts. Otherwise a
     /// small typo is forgiven, unless the player typed another known name.
     /// </summary>
-    public static T? FindMatch<T>(string typed, IEnumerable<T> answers, Func<T, string> textOf) where T : class
+    public static T? FindMatch<T>(string typed, IEnumerable<T> answers, Func<T, string> textOf, KnownNameList knownNames)
+        where T : class
     {
         var input = Normalize(typed);
         // Text without any of these letters or numbers normalizes to nothing, which must not match another such text.
@@ -41,7 +42,7 @@ public static class AnswerText
             return exact;
 
         // Whoever typed "Iceland" meant Iceland, however close it is to "Ireland".
-        if (KnownNames.Contains(input))
+        if (knownNames.Contains(input))
             return null;
 
         return candidates

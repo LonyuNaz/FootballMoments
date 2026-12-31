@@ -49,7 +49,7 @@ function Explanation() {
 
       <h2>How it works</h2>
       <ol>
-        <li>Each moment has one or more questions. You answer them one at a time and can go back.</li>
+        <li>Each moment has one or more questions. They are all on one page, and you submit your answers together.</li>
         <li>Stuck? Use a hint. Each hint shows how many points it costs, and you can only use hints before you submit.</li>
         <li>Submit your answers. You only get one try, and then you see the correct answers and your score.</li>
       </ol>

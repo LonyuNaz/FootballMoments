@@ -31,7 +31,7 @@ export function DailyChallengePage() {
   }, [token])
 
   return (
-    <main className="page">
+    <main className="page play-page">
       <h1 className="sr-only">Daily Challenge</h1>
       {challenge === undefined && !error && <p className="notice">Loading…</p>}
       {challenge === null && <p className="notice">There is no challenge today. Come back tomorrow!</p>}

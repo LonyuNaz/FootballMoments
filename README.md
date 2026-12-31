@@ -57,7 +57,7 @@ approved them on the Verify questions page, where they can also get a date. Deny
 keeps its images in the blob storage. In development they are gone after the next
 start, so add questions you want to keep to `FootballMoments.Api/Seeding/DailyChallengeSeeder.cs`, with `IsVerified = true`.
 
-The Random question page, which the app calls Practice, gives signed-in users a random verified question on every
+The Random question page, on the Random tab, gives signed-in users a random verified question on every
 visit, except the ones they have already answered and the challenges of today and later.
 
 A question is a group of sub-questions. Each date can have one question, and each question can be used for one
@@ -68,7 +68,7 @@ A signed-in user's score is `Reward` × correct sub-questions ÷ all sub-questio
 each hint they used, and never below 0.
 
 A score is only added to a user's total, in `UserTotalScores`, when today's question is answered on the Daily
-Challenge page, not on the Practice page. `SubmissionScores.CountsForTotal` records that for each score.
+Challenge page, not on the Random question page. `SubmissionScores.CountsForTotal` records that for each score.
 
 The Leaderboard page has three boards: this week (Monday to Sunday), this month and all time. Each shows the 10
 highest scores, and the user's own place below them if it isn't one of those. All time comes from `UserTotalScores`.
@@ -84,19 +84,22 @@ every pair of friends, one in each direction, and a user can have 50 friends at 
 After a Daily Challenge, Share result sends a text without spoilers: the date, a square for each sub-question, the
 score, the number of hints and the row of stickers. The page shows that text before it is sent.
 
-Every Daily Challenge a signed-in user has answered shows as a sticker on the Album page, with the number of
+Every Daily Challenge a signed-in user has answered shows as a sticker on the Profile tab, with the number of
 challenges they answered in a row. Today's challenge doesn't break that row while it is still open, and neither does a
-day without a challenge. Submissions have no date, so a challenge that is answered later, on the Practice page, counts
+day without a challenge. Submissions have no date, so a challenge that is answered later, on the Random tab, counts
 as collected too.
 
 Answers may only contain letters, numbers, spaces and dashes. When answers are compared, capitals, accents,
 spaces and dashes don't matter: `muller` matches `Müller`, and `31` matches `3-1`.
 
 A small typo is forgiven: one in answers from 5 letters, two from 10, and none in answers with a number. What someone
-typed is never taken as a typo when it is exactly another name in `FootballMoments/Data/known-names.txt`, so `Iceland`
-is not accepted for `Ireland`. While a player types, the app offers names from that file and from the answers of the
-questions they can already play. Add teams, clubs and players to the file to make those suggestions richer; use the
-spelling that your questions accept.
+typed is never taken as a typo when it is exactly another name in the `KnownNames` table, so `Iceland` is not accepted
+for `Ireland`. While a player types, the app offers names from that table and from the answers of the questions they
+can already play.
+
+The table is filled from `national_team_names.txt`, `club_names.txt` and `player_names.txt` in `FootballMoments/Data`,
+with one name per line. Add names there to make the suggestions richer; use the spelling that your questions accept.
+Development loads the files on every start. For production, see [Names to suggest](#names-to-suggest).
 
 ### Question images
 
@@ -104,7 +107,8 @@ A question can have one image. Admins and superadmins upload images with the but
 page, and then select them for a question or a hint. An upload never replaces an image with the same name.
 
 They can also draw the image there, with "Draw the pitch instead": click the pitch to place the players of each
-team, drag them into position, pick the scorer and aim the shot. Saving stores two images of 1200 by 720 pixels, one
+team, drag them into position, pick the scorer and aim the shot. Each team has a shirt and an outline colour, and a
+selected player can get their own, such as a goalkeeper; the image with hidden shirts shows none of these. Saving stores two images of 1200 by 720 pixels, one
 with hidden shirts and one with the shirt colours, selects the first for the question and adds a hint that shows the
 second. The drawing is kept in the browser until the next one is started. Players can read the name of an image in
 its address, so the drawing gets a name that says nothing, such as `moment-k7m2xq.png`; give uploaded images such a
